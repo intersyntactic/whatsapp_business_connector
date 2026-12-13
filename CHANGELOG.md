@@ -4,6 +4,14 @@ Each version is tagged `is_whatsapp_module-vX.Y.Z` (annotated) on main.
 From 0.0.7 each is also published on pub.dev; earlier versions are tags
 only, pinned by git.
 
+## 0.7.0
+
+- Moves to is_conversation_vocabulary ^0.11.0, is_airlock_api ^0.41.0,
+  is_docking_station_api ^0.30.0, is_relayed_event_vocabulary ^0.7.0 and
+  is_web_request_vocabulary ^0.8.0, with is_logbook_format ^0.6.0 for the
+  tests. No code here changes: an address's source is now a closed set,
+  and both of this module's, `whatsapp` and `whatsapp-linked`, are in it.
+
 ## 0.6.0
 
 - Moves to is_docking_station_api ^0.28.0. Each `MessageSaid` now says
