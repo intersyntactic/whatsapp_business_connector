@@ -35,7 +35,7 @@ WhatsApp reaches intersyntactic two ways, and this module serves both.
   body shape. Its Groups API needs an Official Business Account,
   so without one this route serves one-to-one chats.
 - **A linked device**,
-  [whatsapp_linked_device](https://github.com/intersyntactic/whatsapp_linked_device):
+  [whatsapp_client](https://github.com/enspyrco/whatsapp_client):
   a Dart client of WhatsApp's multi-device protocol, where Claude's number
   is an ordinary member of real groups. It holds its own long-lived session
   and is its own driver, so its messages neither come through the relay
