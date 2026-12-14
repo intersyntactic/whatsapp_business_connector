@@ -7,10 +7,13 @@ only, pinned by git.
 ## 0.7.0
 
 - Moves to is_conversation_vocabulary ^0.11.0, is_airlock_api ^0.41.0,
-  is_docking_station_api ^0.30.0, is_relayed_event_vocabulary ^0.7.0 and
-  is_web_request_vocabulary ^0.8.0, with is_logbook_format ^0.6.0 for the
-  tests. No code here changes: an address's source is now a closed set,
-  and both of this module's, `whatsapp` and `whatsapp-linked`, are in it.
+  is_relayed_event_vocabulary ^0.7.0 and is_web_request_vocabulary ^0.8.0,
+  with is_logbook_format ^0.6.0 for the tests. An address's source is now a
+  closed set, and both of this module's, `whatsapp` and `whatsapp-linked`,
+  are in it.
+- Breaking: depends on is_docking_station_format ^0.31.0, the new name of
+  is_docking_station_api (0.31.0 is 0.30.0's code). Its types are the same;
+  import them from `package:is_docking_station_format`.
 
 ## 0.6.0
 

@@ -193,14 +193,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.11.0"
-  is_docking_station_api:
+  is_docking_station_format:
     dependency: "direct main"
     description:
-      name: is_docking_station_api
-      sha256: faa68909c0b0ef3193846f01cb32144ac4cffd9a13c624e9b223f905f3bce2d3
+      name: is_docking_station_format
+      sha256: "1ac2e611dbacae5633ee965f8d1657fa7064a5b12339b5f28cfb73e141e78538"
       url: "https://pub.dev"
     source: hosted
-    version: "0.30.0"
+    version: "0.31.0"
   is_file_request_vocabulary:
     dependency: transitive
     description:
