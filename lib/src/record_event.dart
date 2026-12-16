@@ -9,7 +9,7 @@
 /// `<kind>\n<previous>\n<body>` with the write side then closed, and one
 /// line back, `ok <entry id>`, `refused <why>` or `failed <why>`.
 ///
-/// The same as teams_module's: the two relays share the wire, not a package.
+/// The same as the Teams connector's: the two relays share the wire, not a package.
 library;
 
 import 'dart:async';

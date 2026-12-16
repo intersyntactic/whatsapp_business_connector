@@ -37,7 +37,7 @@ With this repo no longer using it, is_whatsapp_linked_device_api is used only by
 whatsapp_module, so it folds into the module and is retired (Nick, 30 Nov).
 
 **The docking station does not depend on whatsapp_module.** Modules are added at runtime:
-the module's programs read and write the logbook, and nothing of the module, its linked
+the connector's programs read and write the logbook, and nothing of the connector, its linked
 client or its crypto packages enters the docking station's build.
 
 WhatsApp gives a link no roles: any linked device can both receive and send. And one link
@@ -59,7 +59,7 @@ Every reply today is a web request the airlock sends. `ReplyEndpoint`
 
 Its base type requires `origin`, `admitsAddress` and `redirectsStayUnder`. The airlock
 carries a reply out by matching on the endpoint and a `CarriesOutWebRequests` (airlock
-`lib/src/trajectory.dart:365`). A module's writer draws `ProposedRequest`s, and the web
+`lib/src/trajectory.dart:365`). A connector's writer draws `ProposedRequest`s, and the web
 request driver sends them.
 
 A reply through the linked device is not a request the airlock sends. A driver that speaks the
@@ -97,7 +97,7 @@ The grant stays as it is: `grantedReply = ({ReplyEndpoint to, SignIn asSignIn})`
 (is_airlock_api). **The WhatsApp account is the sign-in.** The linked device holds its keys, as the web
 request driver holds a bot's token, and a `SignIn` is by design a name whose secret only its
 driver holds. Which account may reply is the airlock's decision, through flight rules, not
-something the module vouches for.
+something the connector vouches for.
 
 **The airlock picks the driver from the endpoint case**, as it does for the web cases today
 (airlock `lib/src/trajectory.dart:369`): a `RepliesThroughDriverToAddress` goes to the
@@ -151,7 +151,7 @@ so the grant records the pieces themselves, would make it byte for byte; that is
 airlock's call and changes the web path too, so it is not in version one.
 
 **The limit:** that holds only once the endpoint exists. The endpoint itself is vouched for
-by the module's translator, as it is for Teams and Slack, so the trust has the same shape as
+by the connector's translator, as it is for Teams and Slack, so the trust has the same shape as
 today. The airlock still checks that the endpoint's address equals the trajectory's address.
 
 ### 4. The effect: generic on the wire, WhatsApp only inside the driver
@@ -186,7 +186,7 @@ SendToAddress.answering(RepliesThroughDriverToAddress to, GrantedReplyKey key,
 A Signal driver would take the same wire format.
 
 **One package owns both directions of the address.** is_whatsapp_linked_device_api, shared
-by the module and the driver, gains:
+by the connector and the driver, gains:
 - `LinkedChat.address()` → `AddressInExternalSystem` and
   `LinkedChat.parseAddress(AddressInExternalSystem)` → `LinkedChat?`;
 - for a sender, `sender.actorId()` → `ActorId` and `LinkedSender.actorJidOf(ActorId)` →
@@ -195,7 +195,7 @@ by the module and the driver, gains:
   `sender.actorJid`.
 
 A round-trip test pins each pair (released in 0.3.0,
-https://github.com/intersyntactic/whatsapp_linked_device_api/pull/2). The module's translator encodes with these, and stops
+https://github.com/intersyntactic/whatsapp_linked_device_api/pull/2). The connector's translator encodes with these, and stops
 formatting the strings itself (whatsapp_module `lib/src/linked_event_translator.dart:113`
 and `:119`). The driver parses with them, and answers `NothingRan` for an address not in its
 form. Inside the driver, a send is the API's own types:
@@ -467,6 +467,6 @@ replying.
 Settled in review: the grant supplies the reply's destination, and the airlock passes it
 through unread (section 3). Mirroring the web path, where the writer draws the destination
 and the airlock checks it, was weighed and set aside. The web path checks because the
-airlock can't build an HTTP request without the module. Here it can build `SendToAddress`
+airlock can't build an HTTP request without the connector. Here it can build `SendToAddress`
 from the grant alone, so passing the address through trusts strictly less code (airlock-60,
 whatsapp-module-64, conversation-vocabulary-67).
