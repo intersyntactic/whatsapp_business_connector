@@ -1,6 +1,6 @@
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show ReplyText;
-import 'package:is_whatsapp_module/is_whatsapp_module.dart';
+import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
 import 'package:test/test.dart';
 
 void main() {

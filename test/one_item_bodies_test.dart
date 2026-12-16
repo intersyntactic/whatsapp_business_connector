@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:checked_json/checked_json.dart';
-import 'package:is_whatsapp_module/is_whatsapp_module.dart';
+import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';

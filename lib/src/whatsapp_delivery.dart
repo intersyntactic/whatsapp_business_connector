@@ -1,6 +1,6 @@
 /// Meta's account of one webhook POST: the changes it carries, read from
 /// the bytes the signature covered. The relay's gate reads it to decide,
-/// and the module's reading reads the same bytes back from the logbook with
+/// and the connector's reading reads the same bytes back from the logbook with
 /// the same parser, so the two never disagree about a body.
 ///
 /// One POST can carry several entries, each several changes, each several
@@ -30,7 +30,7 @@ final class WhatsAppDelivery {
   /// `metadata` and `contacts`.
   ///
   /// The cut follows the body as sent, not what [parse] could read of it,
-  /// so an item this module can't read is recorded all the same.
+  /// so an item this connector can't read is recorded all the same.
   List<Uint8List> get oneItemBodies {
     final bodies = <Uint8List>[];
     void add(JsonObject entry) => bodies.add(
@@ -165,7 +165,7 @@ sealed class WhatsAppChange {
   }
 }
 
-/// The webhook fields this module subscribes to. Groups' four have fields
+/// The webhook fields this connector subscribes to. Groups' four have fields
 /// of their own; a group's messages and statuses come in `messages`.
 enum WebhookField {
   messages('messages'),
@@ -351,7 +351,7 @@ final class DeliveryStatus {
 
   final WhatsAppMessageId message;
 
-  /// Null for a state this module doesn't know, which is kept all the same.
+  /// Null for a state this connector doesn't know, which is kept all the same.
   final DeliveryState? state;
 
   final WhatsAppUserId? participant;
@@ -363,7 +363,7 @@ final class DeliveryStatus {
   /// the 24-hour window.
   final List<int> errorCodes;
 
-  /// The state as Meta wrote it, so two states this module doesn't know
+  /// The state as Meta wrote it, so two states this connector doesn't know
   /// are still told apart.
   final String stateAsSent;
 

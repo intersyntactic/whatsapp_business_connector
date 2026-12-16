@@ -1,9 +1,9 @@
-name: is_whatsapp_module
+name: is_whatsapp_conversation_connector
 description: >-
-  The WhatsApp module for intersyntactic: what people say in a WhatsApp
-  group, taken in from Meta's webhooks, and the way back out as web
-  requests a web request driver signs.
-version: 0.6.0
+  The WhatsApp conversation connector for intersyntactic: what people say
+  in a WhatsApp group, taken in from Meta's webhooks, and the way back out
+  as web requests a web request driver signs.
+version: 0.7.0
 repository: https://github.com/intersyntactic/whatsapp_module
 
 environment:

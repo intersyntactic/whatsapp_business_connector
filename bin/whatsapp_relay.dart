@@ -22,9 +22,9 @@ import 'dart:io';
 
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart'
     show RelayedEventSource;
-import 'package:is_whatsapp_module/is_whatsapp_module.dart';
+import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
 
-/// The source the relay's events are recorded under, which the module's
+/// The source the relay's events are recorded under, which the connector's
 /// translator names as its own.
 final _source = RelayedEventSource.parse('whatsapp')!;
 

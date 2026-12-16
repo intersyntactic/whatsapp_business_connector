@@ -1,4 +1,4 @@
-/// The HTTP front of the WhatsApp module: the one callback Meta calls for
+/// The HTTP front of the WhatsApp conversation connector: the one callback Meta calls for
 /// this business number.
 ///
 /// `GET` is the sign-up handshake. `POST` is a delivery: its body is read

@@ -1,8 +1,8 @@
-# is_whatsapp_module
+# is_whatsapp_conversation_connector
 
-The WhatsApp module for intersyntactic: what people say to Claude's WhatsApp
-number, taken in as events in the logbook, and the docking station's reading
-of them.
+The WhatsApp conversation connector for intersyntactic: what people say to
+Claude's WhatsApp number, taken in as events in the logbook, and the docking
+station's reading of them.
 
 ## Warning: the linked-device route can get a WhatsApp account banned
 
@@ -24,7 +24,7 @@ terms and messaging policies govern it instead.
 
 ## Status
 
-WhatsApp reaches intersyntactic two ways, and this module serves both.
+WhatsApp reaches intersyntactic two ways, and this connector serves both.
 
 - **The Cloud API**, Meta's Business API. Messages come in through the relay
   here. A send is a web request (`lib/src/whatsapp_requests.dart`) that
@@ -50,7 +50,7 @@ for the linked device.
 The translators run inside the docking station, not as programs of their
 own. `runDockingStation` takes its translators as a parameter, and the
 station's `main` lives in an infra package that depends on the station and
-on each module and lists their translators. A fix here is released, that
+on each connector and lists their translators. A fix here is released, that
 package moves to it, and the station binary is rebuilt; the station's own
 repo does not change.
 
@@ -150,7 +150,7 @@ Meta's facts below are from its
    included, and sends retries to every app subscribed to the account,
    which "can result in duplicate webhook notifications". Meta states no
    cost for repeated failures, such as disabling the webhook. Its retries
-   are the recovery path, so this module runs no sweep.
+   are the recovery path, so this connector runs no sweep.
 5. **What the signature covers.** The body, under the app's secret. It
    covers no time, so a captured body stays validly signed for good, and
    it names only the app, which serves every number on the business
