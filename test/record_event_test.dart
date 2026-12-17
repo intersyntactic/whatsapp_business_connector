@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_content_id/is_content_id.dart';
 import 'package:is_logbook_format/is_logbook_format.dart';
-import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
+import 'package:is_whatsapp_connector/is_whatsapp_connector.dart';
 import 'package:test/test.dart';
 
 /// [path] as a socket path; the test's own folders always make one.

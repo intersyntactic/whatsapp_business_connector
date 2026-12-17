@@ -1,9 +1,17 @@
 # Changelog
 
-Each version is tagged `is_whatsapp_conversation_connector-vX.Y.Z`
-(annotated) on main; up to 0.6.0 the package was is_whatsapp_module, tagged
-`is_whatsapp_module-vX.Y.Z`. From 0.0.7 each is also published on pub.dev;
-earlier versions are tags only, pinned by git.
+Each version is tagged `is_whatsapp_connector-vX.Y.Z` (annotated) on main.
+Earlier names: is_whatsapp_module up to 0.6.0, tagged
+`is_whatsapp_module-vX.Y.Z`, and is_whatsapp_conversation_connector at 0.7.0,
+tagged `is_whatsapp_conversation_connector-v0.7.0`. From 0.0.7 each is also
+published on pub.dev; earlier versions are tags only, pinned by git.
+
+## 0.8.0
+
+- Renamed from is_whatsapp_conversation_connector to is_whatsapp_connector:
+  a connector is named for its platform alone. The library is now
+  `package:is_whatsapp_connector/is_whatsapp_connector.dart`.
+  Nothing else changes.
 
 ## 0.7.0
 

@@ -1,4 +1,4 @@
-import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
+import 'package:is_whatsapp_connector/is_whatsapp_connector.dart';
 import 'package:test/test.dart';
 
 /// Every piece's code points, joined, in order.

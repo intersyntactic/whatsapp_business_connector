@@ -1,7 +1,7 @@
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show AddressInExternalSystem;
 import 'package:is_shapes/is_shapes.dart' show ActorId;
-import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
+import 'package:is_whatsapp_connector/is_whatsapp_connector.dart';
 import 'package:test/test.dart';
 
 WhatsAppJid _jid(String s) => WhatsAppJid.parse(s)!;

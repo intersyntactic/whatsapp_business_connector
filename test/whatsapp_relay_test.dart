@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
+import 'package:is_whatsapp_connector/is_whatsapp_connector.dart';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';

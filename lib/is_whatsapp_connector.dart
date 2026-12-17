@@ -1,4 +1,4 @@
-/// The WhatsApp conversation connector: what people say in a WhatsApp group, taken in from
+/// WhatsApp's connector: what people say in a WhatsApp group, taken in from
 /// Meta's webhooks, and the way back out as web requests.
 ///
 /// The way in: [WhatsAppRelay], the endpoint Meta posts to, which checks each

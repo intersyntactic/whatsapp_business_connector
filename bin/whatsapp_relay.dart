@@ -22,7 +22,7 @@ import 'dart:io';
 
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart'
     show RelayedEventSource;
-import 'package:is_whatsapp_conversation_connector/is_whatsapp_conversation_connector.dart';
+import 'package:is_whatsapp_connector/is_whatsapp_connector.dart';
 
 /// The source the relay's events are recorded under, which the connector's
 /// translator names as its own.
