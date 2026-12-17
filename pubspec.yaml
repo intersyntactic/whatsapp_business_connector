@@ -4,7 +4,7 @@ description: >-
   in a WhatsApp group, taken in from Meta's webhooks, and the way back out
   as web requests a web request driver signs.
 version: 0.7.0
-repository: https://github.com/intersyntactic/whatsapp_module
+repository: https://github.com/intersyntactic/whatsapp_conversation_connector
 
 environment:
   sdk: ^3.13.0
