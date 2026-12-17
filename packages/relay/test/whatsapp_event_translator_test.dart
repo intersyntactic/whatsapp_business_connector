@@ -1,0 +1,159 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart';
+import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
+import 'package:is_whatsapp_relay/is_whatsapp_relay.dart';
+import 'package:test/test.dart';
+
+import 'support/fixtures.dart';
+
+const translator = WhatsAppEventTranslator();
+
+/// What the translator makes of one POST's [body], item by item.
+List<Translation> translated(List<int> body) => translator
+    .translate(
+      RelayedEvent(
+        source: whatsAppEventSource,
+        receivedAt: DateTime.utc(2026, 12, 18),
+        bytes: Uint8List.fromList(body),
+      ),
+    )
+    .items;
+
+MessageSaid saidOf(Translation t) => switch (t) {
+  Translated(event: final MessageSaid said) => said,
+  _ => fail('not something said: $t'),
+};
+
+void main() {
+  test('a text in a group is something said there', () {
+    final said = saidOf(
+      translated(webhookBody([textMessageChange(id: 'wamid.A', text: 'hello')]))
+          .single,
+    );
+    expect(said.addressInExternalSystem.value, 'whatsapp:group:$groupId');
+    expect(said.containingAddress, isNull);
+    expect(said.addressedTo?.value, 'whatsapp:number:$ourPhoneId');
+    expect(said.conversationKind, ConversationKind.groupChat);
+    expect(said.forTheAgent, WhetherForTheAgent.notKnown);
+    // No posting half draws WhatsApp's nested message body yet.
+    expect(said.postEndpoint, isNull);
+    expect(said.key.value, 'wamid.A');
+    expect(said.node.author.value, 'whatsapp:user:AU.1234567890123456789');
+    expect(said.node.source.value, 'wamid.A');
+    expect(said.node.text.text, 'hello');
+    expect(said.node.quotes, isNull);
+  });
+
+  test('a text outside a group is said in the chat with the number', () {
+    final said = saidOf(
+      translated(
+        webhookBody([textMessageChange(id: 'wamid.A', inGroup: false)]),
+      ).single,
+    );
+    expect(
+      said.addressInExternalSystem.value,
+      'whatsapp:chat:$ourPhoneId:AU.1234567890123456789',
+    );
+    expect(said.conversationKind, ConversationKind.oneToOne);
+    expect(said.forTheAgent, WhetherForTheAgent.everyMessageHereIsForTheAgent);
+  });
+
+  test('whether a person said it is not known', () {
+    final said = saidOf(
+      translated(
+        webhookBody([textMessageChange(id: 'wamid.A', inGroup: false)]),
+      ).single,
+    );
+    expect(said.byAPerson, WhetherSaidByAPerson.notKnown);
+  });
+
+  test('one POST of several items is one translation each, in order', () {
+    final items = translated(
+      webhookBody([
+        textMessageChange(id: 'wamid.A', text: 'first'),
+        statusChange(),
+        textMessageChange(id: 'wamid.B', text: 'second'),
+      ]),
+    );
+    expect(items, hasLength(3));
+    expect(saidOf(items[0]).key.value, 'wamid.A');
+    expect(items[1], isA<NothingToAdmit>());
+    expect(saidOf(items[2]).key.value, 'wamid.B');
+  });
+
+  test('a group id that is not one is unreadable, never a chat', () {
+    expect(
+      translated(
+        webhookBody([textMessageChange(id: 'wamid.A', group: 'not a group')]),
+      ).single,
+      isA<Unreadable>(),
+    );
+  });
+
+  for (final (name, id) in [
+    ('longer than an event key holds', 'wamid.${'A' * 600}'),
+    ('not printable ASCII', 'wamid.é'),
+  ]) {
+    test('a text whose message id is $name is unreadable, not dropped', () {
+      expect(
+        translated(webhookBody([textMessageChange(id: id)])).single,
+        isA<Unreadable>(),
+      );
+    });
+  }
+
+  for (final timestamp in [
+    '8640000000001',
+    '-8640000000001',
+    '9223372036854775',
+    // Times 1000 wraps to 0: a date of 1970, not a throw.
+    '-9223372036854775808',
+  ]) {
+    test('a timestamp of $timestamp is admitted with no time', () {
+      final body = webhookBody([
+        textMessageChange(id: 'wamid.A', timestamp: timestamp),
+      ]);
+      expect(saidOf(translated(body).single).node.text.text, 'hello');
+      expect(WhatsAppDelivery.parse(body)!.messages.single.sentAt, isNull);
+    });
+  }
+
+  test('a reply quotes its message by id, author unknown', () {
+    final quote = saidOf(
+      translated(
+        webhookBody([textMessageChange(id: 'wamid.B', replyTo: 'wamid.A')]),
+      ).single,
+    ).node.quotes;
+    expect(quote?.source.value, 'wamid.A');
+    expect(quote?.author, isA<UnknownAuthor>());
+  });
+
+  test('a reply whose quoted id is not one is unreadable, never a quote of '
+      'nothing', () {
+    expect(
+      translated(
+        webhookBody([
+          textMessageChange(id: 'wamid.B', replyTo: 'not a message id'),
+        ]),
+      ).single,
+      isA<Unreadable>(),
+    );
+  });
+
+  test('a status is nothing to admit', () {
+    expect(
+      translated(webhookBody([statusChange()])).single,
+      isA<NothingToAdmit>(),
+    );
+  });
+
+  test('a POST with no items is one nothing to admit', () {
+    expect(translated(webhookBody([])).single, isA<NothingToAdmit>());
+  });
+
+  test('bytes that are no webhook body are one unreadable', () {
+    expect(translated(utf8.encode('not json')).single, isA<Unreadable>());
+  });
+}

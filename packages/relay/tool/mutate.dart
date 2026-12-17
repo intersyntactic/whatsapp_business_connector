@@ -11,9 +11,33 @@ typedef Mutant = ({String name, String file, String from, String to});
 
 const mutants = <Mutant>[
   (
+    name: 'undecodable handshake query not caught',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: '  } on FormatException {\n    return _answerRaw',
+    to: '  } on IOException {\n    return _answerRaw',
+  ),
+  (
+    name: 'handshake waits for the body',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: "    HandshakeRefused() => _answerRaw(req, '403 Forbidden', '', flushWithin),",
+    to: "    HandshakeRefused() => req.drain<void>().then((_) => _answerRaw(req, '403 Forbidden', '', flushWithin)),",
+  ),
+  (
+    name: 'header signature check deleted',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: "if (presented == null || !presented.startsWith('sha256=')) {",
+    to: 'if (presented == null) {',
+  ),
+  (
+    name: 'any method is the handshake',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: "method == 'GET' && path",
+    to: 'path',
+  ),
+  (
     name: 'signature check deleted',
-    file: 'lib/src/whatsapp_gate.dart',
-    from: "  if (!secret.signed(body, signatureHeader)) {\n    return const DeliveryRefused(403, 'signature does not match');\n  }\n",
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: "    if (!secret.signed(body, vouched._header)) {\n      return const Refuse(RefusalStatus.unauthorized, 'signature mismatch');\n    }\n",
     to: '',
   ),
   (
@@ -30,7 +54,7 @@ const mutants = <Mutant>[
   ),
   (
     name: 'verify token check deleted',
-    file: 'lib/src/whatsapp_gate.dart',
+    file: 'lib/src/whatsapp_delivery_check.dart',
     from: 'subscribing && tokenMatches &&',
     to: 'subscribing &&',
   ),
@@ -42,87 +66,21 @@ const mutants = <Mutant>[
   ),
   (
     name: 'subscribe mode check deleted',
-    file: 'lib/src/whatsapp_gate.dart',
+    file: 'lib/src/whatsapp_delivery_check.dart',
     from: 'if (subscribing && tokenMatches',
     to: 'if (tokenMatches',
   ),
   (
     name: 'challenge shape check deleted',
-    file: 'lib/src/whatsapp_gate.dart',
+    file: 'lib/src/whatsapp_delivery_check.dart',
     from: '&& _challenge.hasMatch(challenge)',
     to: '',
   ),
   (
-    name: 'repeat filter deleted',
-    file: 'lib/src/whatsapp_gate.dart',
-    from: '  if (keys.isNotEmpty && keys.every(hasSeen)) return const DeliveryRepeated();\n',
-    to: '',
-  ),
-  (
-    name: 'relay marks nothing seen',
-    file: 'lib/src/whatsapp_relay.dart',
-    from: '          _markSeen(k, now);',
-    to: '          k.hashCode;',
-  ),
-  (
-    name: 'relay keeps keys after a failed record',
-    file: 'lib/src/whatsapp_relay.dart',
-    from: '          keys.forEach(_seen.remove);\n',
-    to: '',
-  ),
-  (
     name: 'phone number check deleted',
-    file: 'lib/src/whatsapp_gate.dart',
-    from: '  if (others.isNotEmpty) return DeliveryNotForThisNumber(others);\n',
-    to: '',
-  ),
-  (
-    name: 'status key drops participant',
-    file: 'lib/src/whatsapp_gate.dart',
-    from: r":${s.participant?.value ?? '-'}",
-    to: '',
-  ),
-  (
-    name: '200 sent though unrecorded',
-    file: 'lib/src/whatsapp_relay.dart',
-    from: "          return _end(req, HttpStatus.internalServerError);\n        }\n        log(\n          'whatsapp relay: 200",
-    to: "          return _end(req, HttpStatus.ok);\n        }\n        log(\n          'whatsapp relay: 200",
-  ),
-  (
-    name: 'text length check deleted',
-    file: 'lib/src/whatsapp_requests.dart',
-    from: ' || s.runes.length > maxCharacters',
-    to: '',
-  ),
-  (
-    name: 'text blank check deleted',
-    file: 'lib/src/whatsapp_requests.dart',
-    from: '_isBlank(s) || s.runes',
-    to: 's.runes',
-  ),
-  (
-    name: 'text counted in UTF-16 units',
-    file: 'lib/src/whatsapp_requests.dart',
-    from: 's.runes.length > maxCharacters',
-    to: 's.length > maxCharacters',
-  ),
-  (
-    name: 'split ignores whitespace',
-    file: 'lib/src/whatsapp_requests.dart',
-    from: '        if (pastHalfway && _isGapCluster(clusters[end])) gapPastHalfway = end;\n',
-    to: '',
-  ),
-  (
-    name: 'send prefix loses the number',
-    file: 'lib/src/whatsapp_requests.dart',
-    from: "PathPrefix.parse('/\$graphVersion/\${from.value}/')!",
-    to: "PathPrefix.parse('/\$graphVersion/')!",
-  ),
-  (
-    name: 'phone number takes a plus',
-    file: 'lib/src/whatsapp_requests.dart',
-    from: r"RegExp(r'^[1-9][0-9]{5,14}$')",
-    to: r"RegExp(r'^\+?[1-9][0-9 ]{1,20}$')",
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: '    if (others.isNotEmpty) {',
+    to: '    if (others.isNotEmpty && false) {',
   ),
   (
     name: 'malformed quoted id quotes nothing',
