@@ -48,7 +48,10 @@ LOGBOOK_SOCKET=<the logbook writer's socket, an absolute path> \
 Only one process may hold the folder, and only one client may be logged in
 with its credentials at a time: a second login makes WhatsApp end the first.
 The logbook's sender table must let the session's user write
-`whatsapp-linked-event`. Run it under systemd with `Restart=on-failure`.
+`whatsapp-linked-event`. Run it under systemd with `Restart=on-failure` and
+`RestartSec=60` or more: every restart is a fresh login to WhatsApp, and a
+logbook that stays down would otherwise log the device in again every few
+seconds, which is the kind of pattern that gets an account flagged.
 
 Exit codes: 0 when stopped, 1 when a message could not be recorded or the
 session failed, 3 when another login replaced this one, 4 when the phone
