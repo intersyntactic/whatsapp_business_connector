@@ -1,0 +1,33 @@
+name: is_whatsapp_linked_session
+description: >
+  WhatsApp's linked-device session: a linked device logged in with
+  whatsapp_client, recording each message it receives in the logbook with
+  what it means. It receives only; it never sends.
+version: 0.1.0
+repository: https://github.com/intersyntactic/whatsapp_connector
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+executables:
+  whatsapp-linked-session: whatsapp_linked_session
+
+dependencies:
+  checked_json: ^0.7.6
+  is_conversation_vocabulary: ^0.14.0
+  is_logbook_client: ^0.16.0
+  is_logbook_vocabulary: ^0.11.0
+  is_node_vocabulary: ^0.1.0
+  is_relayed_event_vocabulary: ^0.12.0
+  protobuf: ^6.1.0
+  whatsapp_client:
+    git:
+      url: https://github.com/enspyrco/whatsapp_client
+      ref: 5c9db9509e6b60ac45df50ceda815fd9ec0da825
+
+dev_dependencies:
+  is_content_id: ^0.2.1
+  lints: ^6.1.0
+  test: ^1.33.0

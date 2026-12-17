@@ -29,9 +29,20 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
       - uses: dart-lang/setup-dart@v1
+      # whatsapp_client is a private repo: a read-only token for it lets
+      # pub fetch the git dependency.
+      - name: Let git fetch whatsapp_client
+        env:
+          WHATSAPP_CLIENT_TOKEN: ${{ secrets.WHATSAPP_CLIENT_TOKEN }}
+        run: >-
+          git config --global
+          url."https://x-access-token:${WHATSAPP_CLIENT_TOKEN}@github.com/enspyrco/whatsapp_client".insteadOf
+          https://github.com/enspyrco/whatsapp_client
       - run: dart pub get --enforce-lockfile
       - run: dart analyze --fatal-infos
       - run: dart test
         working-directory: packages/relay
       - run: dart run tool/mutate.dart
         working-directory: packages/relay
+      - run: dart test
+        working-directory: packages/linked_session
