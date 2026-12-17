@@ -1,6 +1,28 @@
 # Changelog
 
-Each version is tagged `is_whatsapp_connector-vX.Y.Z` (annotated) on main.
+From 0.9.0 this is is_whatsapp_relay, tagged `is_whatsapp_relay-vX.Y.Z`
+(annotated) on main and not published: infra builds it from the tag.
+
+## 0.9.0
+
+- Renamed from is_whatsapp_connector to is_whatsapp_relay, now the relay
+  member of the whatsapp_connector workspace, built on is_relay 0.23's
+  `RelayServer` (is_relayed_event_vocabulary 0.12, is_conversation_vocabulary
+  0.14, is_node_vocabulary 0.1).
+- One logbook entry per webhook POST, Meta's bytes untouched, with one
+  translation per item in its head. `WhatsAppDelivery.oneItemBodies` is gone.
+- The translator runs in the relay and reads one POST alone: a reply's quoted
+  author is now always unknown. `WhatsAppMessageAuthors` is gone.
+- No replay cache: a repeat is recorded again and the docking station decides
+  each message once by its key.
+- A POST for another business number is refused with 403 and an `alarm:`
+  log line, where it was answered 200 and dropped.
+- Bodies up to 4 MiB, above Meta's 3 MB.
+- The posting half (`whatsapp_requests.dart`) and the linked-device route are
+  taken out until they are rebuilt; they can be read at
+  `is_whatsapp_connector-v0.8.0`.
+
+Before 0.9.0 each version was tagged `is_whatsapp_connector-vX.Y.Z` (annotated) on main.
 Earlier names: is_whatsapp_module up to 0.6.0, tagged
 `is_whatsapp_module-vX.Y.Z`, and is_whatsapp_conversation_connector at 0.7.0,
 tagged `is_whatsapp_conversation_connector-v0.7.0`. From 0.0.7 each is also

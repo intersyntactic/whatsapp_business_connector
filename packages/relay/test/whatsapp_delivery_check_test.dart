@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
-import 'package:is_whatsapp_connector/is_whatsapp_connector.dart';
+import 'package:is_relay/is_relay.dart';
+import 'package:is_whatsapp_relay/is_whatsapp_relay.dart';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';
@@ -96,23 +98,50 @@ void main() {
   });
 
   group('a delivery', () {
-    final seen = <RepeatKey>{};
-    setUp(seen.clear);
+    final alarms = <String>[];
+    setUp(alarms.clear);
+    final check = WhatsAppDeliveryCheck(
+      secret: secret,
+      phoneNumberId: ours,
+      log: alarms.add,
+    );
+    final now = DateTime.utc(2026, 12, 18);
 
-    DeliveryDecision decide(List<int> body, {String? signature}) =>
-        decideDelivery(
-          secret: secret,
-          phoneNumberId: ours,
-          body: body,
-          signatureHeader: signature ?? metaSignature(body),
-          hasSeen: seen.contains,
-        );
+    /// What the check makes of [body] under [signature]: the headers' refusal
+    /// when they refuse, else the body's verdict.
+    Object decide(List<int> body, {String? signature}) {
+      final header = signature ?? metaSignature(body);
+      return switch (check.checkHeaders(
+        DeliveryHeaders({'X-Hub-Signature-256': header}),
+        now,
+      )) {
+        HeadersRefused(:final status) => status,
+        HeadersVouch(:final vouched) => switch (check.checkBody(
+          vouched,
+          Uint8List.fromList(body),
+        )) {
+          Record() => 'record',
+          Refuse(:final status) => status,
+        },
+      };
+    }
 
-    test('signed by Meta, for our number, is taken with its keys', () {
+    test('signed by Meta, for our number, is recorded whole', () {
+      expect(decide(webhookBody([textMessageChange()])), 'record');
+      expect(alarms, isEmpty);
+    });
+
+    test('a POST of several items is recorded as one', () {
+      expect(
+        decide(webhookBody([textMessageChange(id: 'wamid.A'), statusChange()])),
+        'record',
+      );
+    });
+
+    test('a repeat is recorded again: the station decides each key once', () {
       final body = webhookBody([textMessageChange()]);
-      final d = decide(body);
-      expect(d, isA<DeliveryTaken>());
-      expect((d as DeliveryTaken).keys, hasLength(1));
+      expect(decide(body), 'record');
+      expect(decide(body), 'record');
     });
 
     group('the signature', () {
@@ -121,7 +150,7 @@ void main() {
         final tampered = webhookBody([textMessageChange(text: 'hellO')]);
         expect(
           decide(tampered, signature: metaSignature(body)),
-          isA<DeliveryRefused>().having((r) => r.status, 'status', 403),
+          RefusalStatus.unauthorized,
         );
       });
 
@@ -129,7 +158,7 @@ void main() {
         final body = webhookBody([textMessageChange()]);
         expect(
           decide(body, signature: metaSignature(body, secret: 'not ours')),
-          isA<DeliveryRefused>().having((r) => r.status, 'status', 403),
+          RefusalStatus.unauthorized,
         );
       });
 
@@ -146,28 +175,46 @@ void main() {
         ]) {
           expect(
             decide(body, signature: header),
-            isA<DeliveryRefused>().having((r) => r.status, 'status', 403),
+            RefusalStatus.unauthorized,
             reason: header,
           );
         }
       });
 
+      test('the secret refuses a digest under any prefix but sha256=', () {
+        final body = webhookBody([textMessageChange()]);
+        final hex = metaSignature(body).substring('sha256='.length);
+        expect(secret.signed(body, 'sha256=$hex'), isTrue);
+        expect(secret.signed(body, 'sha999=$hex'), isFalse);
+      });
+
+      test('refuses a POST with no sha256= signature header, unread', () {
+        for (final headers in [
+          <String, String>{},
+          {'X-Hub-Signature-256': 'sha1=${'0' * 40}'},
+        ]) {
+          expect(
+            check.checkHeaders(DeliveryHeaders(headers), now),
+            isA<HeadersRefused<MetaSignature>>(),
+            reason: '$headers',
+          );
+        }
+      });
+
       test('is checked before the body is read as JSON', () {
-        // Not JSON at all, and unsigned: refused as unsigned (403), not as
-        // unreadable (400), so nothing of a stranger's bytes is parsed.
-        final body = utf8.encode('{not json');
+        // Not JSON at all, and unsigned: refused as unsigned, not as
+        // unreadable, so nothing of a stranger's bytes is parsed.
         expect(
-          decide(body, signature: 'sha256=${'0' * 64}'),
-          isA<DeliveryRefused>().having((r) => r.status, 'status', 403),
+          decide(utf8.encode('{not json'), signature: 'sha256=${'0' * 64}'),
+          RefusalStatus.unauthorized,
         );
       });
     });
 
     test('refuses a signed body that is not a webhook', () {
-      final body = utf8.encode('{"object": "page", "entry": []}');
       expect(
-        decide(body),
-        isA<DeliveryRefused>().having((r) => r.status, 'status', 400),
+        decide(utf8.encode('{"object": "page", "entry": []}')),
+        RefusalStatus.badRequest,
       );
     });
 
@@ -177,72 +224,27 @@ void main() {
         '{"object": "page", '
         '"object": "whatsapp_business_account", "entry": []}',
       );
-      expect(
-        decide(body),
-        isA<DeliveryRefused>().having((r) => r.status, 'status', 400),
-      );
+      expect(decide(body), RefusalStatus.badRequest);
     });
 
-    group('repeats', () {
-      test('drops a delivery whose every key was seen', () {
-        final body = webhookBody([textMessageChange()]);
-        seen.addAll((decide(body) as DeliveryTaken).keys);
-        expect(decide(body), isA<DeliveryRepeated>());
-      });
-
-      test('takes a delivery with one new key beside seen ones', () {
-        final first = webhookBody([textMessageChange(id: 'wamid.AAAA')]);
-        seen.addAll((decide(first) as DeliveryTaken).keys);
-        final both = webhookBody([
-          textMessageChange(id: 'wamid.AAAA'),
-          textMessageChange(id: 'wamid.BBBB'),
-        ]);
-        expect(decide(both), isA<DeliveryTaken>());
-      });
-
-      test('keys a message by its id alone, not its body', () {
-        final first = webhookBody([textMessageChange(text: 'one')]);
-        seen.addAll((decide(first) as DeliveryTaken).keys);
-        final again = webhookBody([textMessageChange(text: 'two')]);
-        expect(decide(again), isA<DeliveryRepeated>());
-      });
-
-      test('keys a status by message, state and participant', () {
-        final delivered = webhookBody([statusChange(status: 'delivered')]);
-        seen.addAll((decide(delivered) as DeliveryTaken).keys);
-        expect(decide(delivered), isA<DeliveryRepeated>());
-        for (final next in [
-          statusChange(status: 'read'),
-          statusChange(participant: 'AU.9999999999999999999'),
-          statusChange(id: 'wamid.OTHER'),
-        ]) {
-          expect(decide(webhookBody([next])), isA<DeliveryTaken>());
-        }
-      });
-
-      test('a message and a status of the same id are two keys', () {
-        final message = webhookBody([textMessageChange(id: 'wamid.SAME')]);
-        seen.addAll((decide(message) as DeliveryTaken).keys);
-        expect(
-          decide(webhookBody([statusChange(id: 'wamid.SAME')])),
-          isA<DeliveryTaken>(),
-        );
-      });
-    });
-
-    test('leaves out a delivery for another of the account\'s numbers', () {
+    test('refuses a POST for another of the account\'s numbers, with an '
+        'alarm', () {
       final body = webhookBody([textMessageChange(phoneId: otherPhoneId)]);
-      expect(decide(body), isA<DeliveryNotForThisNumber>());
+      expect(decide(body), RefusalStatus.forbidden);
+      expect(alarms.single, startsWith('alarm: '));
+      expect(alarms.single, contains(otherPhoneId));
     });
 
-    test('leaves out a delivery that mixes our number with another', () {
+    test('refuses a POST that mixes our number with another', () {
       final body = webhookBody([
         textMessageChange(),
         statusChange(phoneId: otherPhoneId),
       ]);
-      expect(decide(body), isA<DeliveryNotForThisNumber>());
+      expect(decide(body), RefusalStatus.forbidden);
     });
+  });
 
+  group('the parse', () {
     test('reads a failed status as failed, with Meta\'s code', () {
       final body = webhookBody([
         statusChange(
@@ -252,18 +254,30 @@ void main() {
           ],
         ),
       ]);
-      final taken = decide(body) as DeliveryTaken;
-      final status = taken.delivery.statuses.single;
+      final status = WhatsAppDelivery.parse(body)!.statuses.single;
       expect(status.state, DeliveryState.failed);
       expect(status.errorCodes, [131047]);
     });
 
     test('reads a group message\'s group, sender and text', () {
-      final taken = decide(webhookBody([textMessageChange()])) as DeliveryTaken;
-      final m = taken.delivery.messages.single;
+      final m = WhatsAppDelivery.parse(webhookBody([textMessageChange()]))!
+          .messages
+          .single;
       expect(m.group?.value, groupId);
       expect(m.from?.value, 'AU.1234567890123456789');
       expect(m.text, 'hello');
+    });
+  });
+
+  group('which requests are the handshake', () {
+    test('a GET on the webhook path is', () {
+      expect(isHandshake('GET', '/whatsapp/webhook'), isTrue);
+    });
+
+    test('a POST, or a GET elsewhere, is not', () {
+      expect(isHandshake('POST', '/whatsapp/webhook'), isFalse);
+      expect(isHandshake('GET', '/'), isFalse);
+      expect(isHandshake('GET', '/whatsapp/webhook/'), isFalse);
     });
   });
 }
