@@ -11,6 +11,18 @@ typedef Mutant = ({String name, String file, String from, String to});
 
 const mutants = <Mutant>[
   (
+    name: 'undecodable handshake query not caught',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: '  } on FormatException {\n    return _answerRaw',
+    to: '  } on IOException {\n    return _answerRaw',
+  ),
+  (
+    name: 'handshake waits for the body',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: "    HandshakeRefused() => _answerRaw(req, '403 Forbidden', '', flushWithin),",
+    to: "    HandshakeRefused() => req.drain<void>().then((_) => _answerRaw(req, '403 Forbidden', '', flushWithin)),",
+  ),
+  (
     name: 'header signature check deleted',
     file: 'lib/src/whatsapp_delivery_check.dart',
     from: "if (presented == null || !presented.startsWith('sha256=')) {",

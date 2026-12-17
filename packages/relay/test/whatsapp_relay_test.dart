@@ -179,4 +179,35 @@ void main() {
     expect(status, 403);
     expect(text, isEmpty);
   });
+
+  test('refuses a handshake whose query doesn\'t decode, and keeps '
+      'serving', () async {
+    final (status, _) = await send(
+      (c) => c.getUrl(Uri.parse('$webhook?hub.mode=%ff')),
+    );
+    expect(status, 403);
+    final body = webhookBody([textMessageChange()]);
+    expect((await post(body)).$1, 200);
+  });
+
+  test('answers a handshake without waiting for a body it claims', () async {
+    final socket = await Socket.connect(
+      InternetAddress.loopbackIPv4,
+      server.port,
+    );
+    try {
+      socket.write(
+        'GET /whatsapp/webhook?hub.mode=subscribe HTTP/1.1\r\n'
+        'host: 127.0.0.1\r\n'
+        'content-length: 1000000000\r\n\r\n',
+      );
+      final answer = await utf8.decoder
+          .bind(socket)
+          .join()
+          .timeout(const Duration(seconds: 5));
+      expect(answer, startsWith('HTTP/1.1 403'));
+    } finally {
+      socket.destroy();
+    }
+  });
 }

@@ -22,6 +22,15 @@ Meta ──POST (X-Hub-Signature-256)──▶ RelayServer ──one entry per P
 - **No replay cache.** Meta's signature carries no time, so a captured POST
   stays validly signed. A repeat is recorded again, and the docking station
   decides each message once by its event key, which is Meta's own message id.
+  The cost, accepted: someone holding a captured POST can replay it, and each
+  replay is a duplicate entry that spends the relay's write bound (600 a
+  minute), so a flood of replays could get Meta's real POSTs a 429 until it
+  stops. A cache that answered a repeat without recording it would bring back
+  the bug where a repeat was answered 200 before its record landed.
+- **The handshake is answered unread.** Meta's `GET` is answered straight to
+  the socket without reading any body, at most 8 at once, and a query that
+  doesn't decode is refused, so no request can hold a connection open or
+  stop the program.
 - **The translator reads one POST alone.** A reply quotes its message by id
   with the author unknown: the POST doesn't say who wrote what it quotes.
   Meta's group webhook carries no mentions, so whether a group message is for

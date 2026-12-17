@@ -9,8 +9,7 @@
 library;
 
 import 'dart:async';
-import 'dart:io'
-    show ContentType, HttpRequest, HttpServer, HttpStatus, IOException, stderr;
+import 'dart:io' show HttpRequest, HttpServer, IOException, Socket, stderr;
 import 'dart:typed_data';
 
 import 'package:is_relay/is_relay.dart';
@@ -164,18 +163,37 @@ HandshakeAnswer answerHandshake({
 final _challenge = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
 /// Serves [server]: Meta's handshake answered here under [token], every
-/// other request handed to [relay].
+/// other request handed to [relay]. Handshakes are answered unread, and at
+/// most [maxHandshakesInFlight] at once; one past that is dropped.
 Future<void> serveWhatsAppRelay(
   HttpServer server,
   RelayServer<MetaSignature> relay,
-  WebhookVerifyToken token,
-) async {
+  WebhookVerifyToken token, {
+  int maxHandshakesInFlight = 8,
+}) async {
+  var handshakesInFlight = 0;
   await for (final req in server) {
-    unawaited(
-      isHandshake(req.method, req.uri.path)
-          ? answerHandshakeRequest(req, token)
-          : relay.handle(req),
-    );
+    if (!isHandshake(req.method, req.uri.path)) {
+      unawaited(relay.handle(req));
+    } else if (handshakesInFlight >= maxHandshakesInFlight) {
+      unawaited(_drop(req));
+    } else {
+      handshakesInFlight++;
+      unawaited(
+        answerHandshakeRequest(
+          req,
+          token,
+        ).whenComplete(() => handshakesInFlight--),
+      );
+    }
+  }
+}
+
+Future<void> _drop(HttpRequest req) async {
+  try {
+    (await req.response.detachSocket(writeHeaders: false)).destroy();
+  } on IOException {
+    // Already gone.
   }
 }
 
@@ -186,27 +204,61 @@ bool isHandshake(String method, String path) =>
     // wire-ok: the HTTP method and path, checked once at the wire.
     method == 'GET' && path == whatsAppRelayPath.value;
 
-/// Answers the handshake [req] under [token]: 200 with the challenge as
-/// plain text, or a bare 403.
+/// Answers the handshake [req] under [token] without reading its body: 200
+/// with the challenge as plain text, or a bare 403. A query that doesn't
+/// decode is refused. The answer is written straight to the socket, which
+/// closes once it is flushed or after [flushWithin], so a sender that
+/// never reads can't hold it open.
 Future<void> answerHandshakeRequest(
   HttpRequest req,
-  WebhookVerifyToken token,
-) async {
-  final response = req.response;
+  WebhookVerifyToken token, {
+  Duration flushWithin = const Duration(seconds: 2),
+}) async {
+  final HandshakeAnswer answer;
   try {
-    switch (answerHandshake(query: req.uri.queryParameters, token: token)) {
-      case HandshakeAccepted(:final challenge):
-        response
-          ..statusCode = HttpStatus.ok
-          ..headers.contentType = ContentType.text
-          ..write(challenge);
-      case HandshakeRefused():
-        response.statusCode = HttpStatus.forbidden;
-    }
-    await response.close();
-  } on IOException catch (e) {
-    stderr.writeln(
-      'whatsapp relay: handshake answer not sent: ${e.runtimeType}',
+    answer = answerHandshake(query: req.uri.queryParameters, token: token);
+  } on FormatException {
+    return _answerRaw(req, '403 Forbidden', '', flushWithin);
+  }
+  return switch (answer) {
+    HandshakeAccepted(:final challenge) => _answerRaw(
+      req,
+      '200 OK',
+      challenge,
+      flushWithin,
+    ),
+    HandshakeRefused() => _answerRaw(req, '403 Forbidden', '', flushWithin),
+  };
+}
+
+/// [status] with [body], plain ASCII text, written to [req]'s socket and the
+/// socket closed.
+Future<void> _answerRaw(
+  HttpRequest req,
+  String status,
+  String body,
+  Duration flushWithin,
+) async {
+  final Socket socket;
+  try {
+    socket = await req.response.detachSocket(writeHeaders: false);
+  } on IOException {
+    return;
+  }
+  try {
+    socket.write(
+      'HTTP/1.1 $status\r\n'
+      'content-type: text/plain; charset=utf-8\r\n'
+      'content-length: ${body.length}\r\n'
+      'connection: close\r\n\r\n'
+      '$body',
     );
+    await socket.flush().timeout(flushWithin);
+  } on TimeoutException {
+    // The sender isn't reading; it gets no answer.
+  } on IOException {
+    // The sender went away.
+  } finally {
+    socket.destroy();
   }
 }
