@@ -220,11 +220,21 @@ void main() {
       expect(translated(utf8.encode('not json')), isA<Unreadable>());
     });
 
-    test('a protobuf that does not decode', () {
+    test('content of a kind this does not know', () {
       final bytes = withField(recorded(received()), 'content', {
         'kind': 'e2e',
-        'bytes': base64.encode([0xff, 0xff, 0xff]),
+        'bytes': base64.encode([1, 2, 3]),
       });
+      expect(translated(bytes), isA<Unreadable>());
+    });
+
+    test('an address that arrived outside printable ASCII is recorded '
+        'escaped and read as unreadable, never thrown', () {
+      final bytes = recorded(received(sender: 'é1@lid'));
+      expect(
+        jsonDecode(utf8.decode(bytes)),
+        containsPair('sender', '%C3%A91@lid'),
+      );
       expect(translated(bytes), isA<Unreadable>());
     });
 
@@ -240,6 +250,109 @@ void main() {
       });
       expect(translated(bytes), isA<Unreadable>());
     });
+  });
+
+  for (final (name, wrap) in <(String, e2e.Message Function(e2e.Message))>[
+    (
+      'disappearing',
+      (m) =>
+          e2e.Message()
+            ..ephemeralMessage = (e2e.FutureProofMessage()..message = m),
+    ),
+    (
+      'view-once',
+      (m) =>
+          e2e.Message()
+            ..viewOnceMessageV2 = (e2e.FutureProofMessage()..message = m),
+    ),
+    (
+      'edited',
+      (m) =>
+          e2e.Message()
+            ..editedMessage = (e2e.FutureProofMessage()..message = m),
+    ),
+  ]) {
+    test('a $name text is unwrapped and said', () {
+      final said = saidOf(
+        translated(recorded(received(message: wrap(text('psst'))))),
+      );
+      expect(said.node.text.text, 'psst');
+    });
+  }
+
+  test('keeps nothing of a message but its text, mentions and quote', () {
+    final message = extended('hi', mentions: [ourLid])
+      ..senderKeyDistributionMessage = (e2e.SenderKeyDistributionMessage()
+        ..groupID = groupJid
+        ..axolotlSenderKeyDistributionMessage = [9, 9, 9, 9]);
+    final content = (jsonDecode(
+      utf8.decode(recorded(received(message: message))),
+    ) as Map<String, Object?>)['content']; // cast-ok: the test's own encoding
+    expect(content, {
+      'kind': 'text',
+      'text': 'hi',
+      'mentions': [ourLid],
+    });
+  });
+
+  test('a protocol message keeps nothing at all', () {
+    final message = e2e.Message()
+      ..protocolMessage = (e2e.ProtocolMessage()
+        ..appStateSyncKeyShare = e2e.AppStateSyncKeyShare());
+    final content = (jsonDecode(
+      utf8.decode(recorded(received(message: message))),
+    ) as Map<String, Object?>)['content']; // cast-ok: the test's own encoding
+    expect(content, {'kind': 'not-text'});
+  });
+
+  test('a quote of the account names its author by the account\'s LID', () {
+    final quote = saidOf(
+      translated(
+        recorded(
+          received(
+            message: extended(
+              'yes',
+              quotesId: '3EB0BBBBBBBBBBBBBBBB',
+              quotesAuthor: ourPhone,
+            ),
+          ),
+        ),
+      ),
+    ).node.quotes;
+    expect(
+      quote?.author,
+      isA<KnownAuthor>().having(
+        (a) => a.actor.value,
+        'actor',
+        'whatsapp-linked:$ourLid',
+      ),
+    );
+  });
+
+  test('a quote of the sender names them as their own messages do', () {
+    final said = saidOf(
+      translated(
+        recorded(
+          received(
+            sender: theirPhone,
+            senderInOtherForm: theirLid,
+            message: extended(
+              'as I said',
+              quotesId: '3EB0BBBBBBBBBBBBBBBB',
+              quotesAuthor: theirPhone,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      said.node.quotes?.author,
+      isA<KnownAuthor>().having(
+        (a) => a.actor.value,
+        'actor',
+        said.node.author.value,
+      ),
+    );
   });
 
   test('the delivery reads back as it was recorded', () {

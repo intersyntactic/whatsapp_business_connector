@@ -18,8 +18,9 @@
 /// Exit codes: 0 when stopped (SIGINT or SIGTERM), 1 when a message could
 /// not be recorded or the session failed, 3 when another login with these
 /// credentials replaced this one, 4 when the phone unlinked this device,
-/// 5 when WhatsApp refused this client's version, 75 when another process
-/// holds the folder, 78 for bad configuration.
+/// 5 when WhatsApp refused this client's version, 6 when the logbook refused
+/// an entry (its sender table, most likely), 75 when another process holds
+/// the folder, 78 for bad configuration. Only 1 and 75 are worth a restart.
 library;
 
 import 'dart:async';
@@ -99,6 +100,9 @@ Future<void> main() async {
 /// Ending on a failed record is what brings the message back: WhatsApp
 /// hands it over again at the next login.
 int? _endsWith(ClientEvent event) => switch (event) {
+  // The logbook refused the entry, as it will every time: restarting would
+  // only meet the same message and the same refusal.
+  DeliverFailed(error: NotRecorded(result: WriteRefused())) => 6,
   DeliverFailed() || ClientFailed() => 1,
   LoginRefused(:final answer) when answer.deviceRemoved => 4,
   LoginRefused(:final answer)

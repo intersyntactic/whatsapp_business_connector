@@ -8,7 +8,8 @@
 /// - A message this account sent, from its phone or another device, is
 ///   [NothingToAdmit]: the agent must never hear itself.
 /// - Every other kind of content (media, polls, votes, reactions, protocol
-///   messages, Armadillo) is [NothingToAdmit] until a reading needs it.
+///   messages, Armadillo) is [NothingToAdmit] until a reading needs it; the
+///   session keeps nothing of it.
 /// - An entry that won't read, an address in a form this doesn't read, or
 ///   an id no event key holds, is [Unreadable].
 ///
@@ -22,15 +23,13 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         ConversationKind,
         KnownAuthor,
         Quote,
-        QuotedAuthor,
         ReceivedText,
         SourceMessageId,
         UnknownAuthor,
         UserSaid;
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
-import 'package:protobuf/protobuf.dart' show InvalidProtocolBufferException;
-import 'package:whatsapp_client/wa_e2e.dart' as e2e;
 
+import 'linked_content.dart';
 import 'linked_delivery.dart';
 import 'linked_jid.dart';
 
@@ -56,25 +55,20 @@ final class LinkedEventTranslator implements TranslatesRelayedEvents {
 
   static Translation _translate(LinkedDelivery d) {
     if (d.fromThisAccount) return const NothingToAdmit();
-    final e2e.Message message;
+    final LinkedText said;
     switch (d.content) {
-      case E2EBytes(:final bytes):
-        try {
-          message = e2e.Message.fromBuffer(bytes);
-        } on InvalidProtocolBufferException {
-          return const Unreadable();
-        }
-      case ArmadilloBytes():
+      case final LinkedText text:
+        said = text;
+      case LinkedNotText():
         return const NothingToAdmit();
     }
-    final (text, context) = _textOf(message);
-    if (text == null) return const NothingToAdmit();
 
     final account = _Account.of(d);
     final chat = WhatsAppJid.parse(d.chat.value);
     final sender = _person(d.sender, d.senderInOtherForm);
-    final source = SourceMessageId.parse(d.id.value);
-    final key = EventKey.parse(d.id.value);
+    final id = LinkedMessageId.parse(d.id.value);
+    final source = id == null ? null : SourceMessageId.parse(id.value);
+    final key = id == null ? null : EventKey.parse(id.value);
     if (account == null ||
         chat == null ||
         sender == null ||
@@ -86,7 +80,7 @@ final class LinkedEventTranslator implements TranslatesRelayedEvents {
     final address = isGroup ? chat : _person(d.chat, d.chatInOtherForm);
     if (address == null) return const Unreadable();
     final Quote? quote;
-    switch (_quoteOf(context)) {
+    switch (_quoteOf(said.quote, account, d)) {
       case _NoQuote():
         quote = null;
       case _QuoteUnreadable():
@@ -104,7 +98,7 @@ final class LinkedEventTranslator implements TranslatesRelayedEvents {
             ? ConversationKind.groupChat
             : ConversationKind.oneToOne,
         forTheAgent: isGroup
-            ? _forTheAgentInAGroup(context, account)
+            ? _forTheAgentInAGroup(said, account)
             : WhetherForTheAgent.everyMessageHereIsForTheAgent,
         // A linked sender is a LID or a phone number, and neither says
         // whether a person or a program sends from it.
@@ -113,69 +107,59 @@ final class LinkedEventTranslator implements TranslatesRelayedEvents {
         node: UserSaid(
           author: sender.actor,
           source: source,
-          text: ReceivedText.withBadCharactersReplaced(text),
+          text: ReceivedText.withBadCharactersReplaced(said.text),
           quotes: quote,
         ),
       ),
     );
   }
 
-  /// The text [message] shows and its context info, or a null text when it
-  /// is not a text message.
-  static (String?, e2e.ContextInfo?) _textOf(e2e.Message message) {
-    if (message.hasConversation()) return (message.conversation, null);
-    if (message.hasExtendedTextMessage()) {
-      final extended = message.extendedTextMessage;
-      return (
-        extended.text,
-        extended.hasContextInfo() ? extended.contextInfo : null,
-      );
-    }
-    return (null, null);
-  }
-
   /// Whether a group message is for the agent: it mentions the account, by
   /// its LID or its phone number, or it quotes a message the account sent.
   static WhetherForTheAgent _forTheAgentInAGroup(
-    e2e.ContextInfo? context,
+    LinkedText said,
     _Account account,
   ) {
-    if (context == null) return WhetherForTheAgent.notForTheAgent;
-    final mentioned = [
-      for (final jid in context.mentionedJID) WhatsAppJid.parse(jid),
-    ];
-    if (mentioned.any(account.isThisAccount)) {
+    if (said.mentions.any((m) => account.isThisAccount(m.jid))) {
       return WhetherForTheAgent.mentionsTheAgent;
     }
-    if (context.hasStanzaID() &&
-        account.isThisAccount(WhatsAppJid.parse(context.participant))) {
+    if (account.isThisAccount(said.quote?.participant?.jid)) {
       return WhetherForTheAgent.quotesAPostOfTheAgents;
     }
     return WhetherForTheAgent.notForTheAgent;
   }
 
-  static _QuoteRead _quoteOf(e2e.ContextInfo? context) {
-    if (context == null || !context.hasStanzaID()) return const _NoQuote();
-    final source = SourceMessageId.parse(context.stanzaID);
+  /// [quote] in the docking station's terms. Its author is named the way
+  /// the same person's own messages are: by LID for the account, and for the
+  /// message's own sender when the stanza gave both forms.
+  static _QuoteRead _quoteOf(
+    LinkedQuote? quote,
+    _Account account,
+    LinkedDelivery d,
+  ) {
+    if (quote == null) return const _NoQuote();
+    final source = switch (LinkedMessageId.parse(quote.id.value)) {
+      final id? => SourceMessageId.parse(id.value),
+      null => null,
+    };
     if (source == null) return const _QuoteUnreadable();
-    final QuotedAuthor author = switch (WhatsAppJid.parse(
-      context.participant,
-    )) {
-      final jid? when jid.server != WhatsAppJidServer.group => KnownAuthor(
-        jid.actor,
-      ),
-      _ => const UnknownAuthor(null),
+    final named = quote.participant?.jid;
+    final senderNamed = WhatsAppJid.parse(d.sender.value);
+    final WhatsAppJid? author = switch (named) {
+      null => null,
+      _ when account.isThisAccount(named) => account.lid,
+      _ when named == senderNamed => _person(d.sender, d.senderInOtherForm),
+      _ when named.server == WhatsAppJidServer.group => null,
+      _ => named,
     };
-    final quoted = context.hasQuotedMessage() ? context.quotedMessage : null;
-    final preview = switch (quoted) {
-      final q? when q.hasConversation() => q.conversation,
-      final q? when q.hasExtendedTextMessage() => q.extendedTextMessage.text,
-      _ => null,
-    };
+    final preview = quote.preview;
     return _Quoted(
       Quote(
         source: source,
-        author: author,
+        author: switch (author) {
+          final a? => KnownAuthor(a.actor),
+          null => const UnknownAuthor(null),
+        },
         preview: preview == null || preview.isEmpty
             ? null
             : ReceivedText.withBadCharactersReplaced(preview),
@@ -237,4 +221,9 @@ final class _QuoteUnreadable extends _QuoteRead {
 final class _Quoted extends _QuoteRead {
   const _Quoted(this.q);
   final Quote q;
+}
+
+extension on WireText {
+  /// The address this names, when it is one this reads.
+  WhatsAppJid? get jid => WhatsAppJid.parse(value);
 }

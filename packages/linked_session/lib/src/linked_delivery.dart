@@ -1,5 +1,5 @@
-/// What the session records of one message it received: the message as
-/// whatsapp_client handed it over, and the account it was received as, so
+/// What the session records of one message it received: who sent it where,
+/// what it said as [LinkedContent], and the account it was received as, so
 /// that the translator reads everything it needs from the entry alone.
 ///
 /// Addresses and ids are kept as WhatsApp sent them, as [WireText]: the
@@ -13,24 +13,43 @@ import 'dart:typed_data';
 import 'package:checked_json/checked_json.dart';
 import 'package:whatsapp_client/whatsapp_client.dart';
 
-/// Text as WhatsApp sent it: an address or an id, 1 to 256 printable ASCII
-/// characters. Only [parse] and [ofJid] make one.
+import 'linked_content.dart';
+
+/// Text as WhatsApp sent it, an address or an id, made safe to record:
+/// any character outside printable ASCII, and `%`, is written as `%XX` of
+/// its UTF-8 bytes, so whatever arrives can be recorded and the translator
+/// decides whether it reads it. Only [parse] and [of] make one.
 final class WireText {
   const WireText._(this.value);
 
   final String value;
 
-  /// [s], or null unless it is 1 to 256 printable ASCII characters.
+  /// [s], or null unless it is 1 to 1024 printable ASCII characters.
   static WireText? parse(String s) =>
       _printable.hasMatch(s) ? WireText._(s) : null;
 
-  /// [jid] with no device: `user@server`, as a chat or a person is named.
-  static WireText ofJid(Jid jid) =>
-      parse('${jid.user}@${jid.server.wire}') ??
-      // A Jid's user and server are printable by construction.
-      (throw ArgumentError.value(jid, 'jid', 'not printable'));
+  /// [s] with every other character escaped, cut to 1024 characters; `%`
+  /// alone when [s] is empty.
+  static WireText of(String s) {
+    final out = StringBuffer();
+    for (final byte in utf8.encode(s)) {
+      if (byte >= 0x21 && byte <= 0x7e && byte != 0x25) {
+        out.writeCharCode(byte);
+      } else {
+        out.write('%${byte.toRadixString(16).padLeft(2, '0').toUpperCase()}');
+      }
+      if (out.length >= 1024) break;
+    }
+    final text = out.toString();
+    return WireText._(
+      text.isEmpty ? '%' : text.substring(0, text.length.clamp(1, 1024)),
+    );
+  }
 
-  static final _printable = RegExp(r'^[!-~]{1,256}$');
+  /// [jid] with no device: `user@server`, as a chat or a person is named.
+  static WireText ofJid(Jid jid) => of('${jid.user}@${jid.server.wire}');
+
+  static final _printable = RegExp(r'^[!-~]{1,1024}$');
 
   @override
   bool operator ==(Object other) => other is WireText && other.value == value;
@@ -50,70 +69,6 @@ AccountAddresses addressesOf(Account account) => (
   phoneNumber: WireText.ofJid(account.phoneNumberJid),
   lid: WireText.ofJid(account.lid),
 );
-
-/// What a received message carried.
-sealed class LinkedContent {
-  const LinkedContent();
-
-  factory LinkedContent._fromJson(JsonObject json) {
-    final bytes = _base64(json.string('bytes'), json.path.named('bytes'));
-    return switch (LinkedContentKind.parse(json.string('kind'))) {
-      LinkedContentKind.e2e => E2EBytes(bytes),
-      LinkedContentKind.armadillo => ArmadilloBytes(bytes),
-      null => throw JsonFieldException.at(
-        json.path.named('kind'),
-        const WantedPhrase('e2e or armadillo'),
-      ),
-    };
-  }
-
-  /// The content's bytes, as its protobuf or payload was encoded.
-  Uint8List get bytes;
-
-  LinkedContentKind get _kind;
-
-  JsonObject _toJson() =>
-      JsonObject.of({'kind': _kind.wire, 'bytes': base64.encode(bytes)});
-}
-
-/// The kinds of [LinkedContent], as the envelope names them.
-enum LinkedContentKind {
-  e2e('e2e'),
-  armadillo('armadillo');
-
-  const LinkedContentKind(this.wire);
-
-  final String wire;
-
-  static LinkedContentKind? parse(String s) {
-    for (final kind in values) {
-      if (kind.wire == s) return kind;
-    }
-    return null;
-  }
-}
-
-/// A waE2E Message protobuf, encoded.
-final class E2EBytes extends LinkedContent {
-  E2EBytes(Uint8List bytes) : bytes = Uint8List.fromList(bytes);
-
-  @override
-  final Uint8List bytes;
-
-  @override
-  LinkedContentKind get _kind => LinkedContentKind.e2e;
-}
-
-/// An Armadillo payload, which nothing reads yet.
-final class ArmadilloBytes extends LinkedContent {
-  ArmadilloBytes(Uint8List bytes) : bytes = Uint8List.fromList(bytes);
-
-  @override
-  final Uint8List bytes;
-
-  @override
-  LinkedContentKind get _kind => LinkedContentKind.armadillo;
-}
 
 /// One message the session received, and the account it received it as.
 final class LinkedDelivery {
@@ -139,7 +94,7 @@ final class LinkedDelivery {
   ) => LinkedDelivery._(
     accountPhoneNumber: account.phoneNumber,
     accountLid: account.lid,
-    id: _wireOfClient(message.id.value),
+    id: WireText.of(message.id.value),
     chat: WireText.ofJid(message.chat),
     chatInOtherForm: switch (message.chatInOtherForm) {
       final jid? => WireText.ofJid(jid),
@@ -154,13 +109,10 @@ final class LinkedDelivery {
     sentAt: message.sentAt?.toUtc(),
     part: message.part,
     phoneRequest: switch (message.phoneRequest) {
-      final request? => _wireOfClient(request.value),
+      final request? => WireText.of(request.value),
       null => null,
     },
-    content: switch (message.content) {
-      E2EContent(message: final e2e) => E2EBytes(e2e.writeToBuffer()),
-      ArmadilloContent(:final payload) => ArmadilloBytes(payload),
-    },
+    content: LinkedContent.of(message.content),
   );
 
   /// [bytes] as a delivery, read strictly: a field missing, of the wrong
@@ -200,7 +152,7 @@ final class LinkedDelivery {
         json.raw('phoneRequest'),
         json.path.named('phoneRequest'),
       ),
-      content: LinkedContent._fromJson(json.object('content')),
+      content: LinkedContent.fromJson(json.object('content')),
     );
   }
 
@@ -254,15 +206,11 @@ final class LinkedDelivery {
         'sentAt': ?sentAt?.toIso8601String(),
         'part': ?part,
         'phoneRequest': ?phoneRequest?.value,
-        'content': content._toJson(),
+        'content': content.toJson(),
       }),
     ),
   );
 }
-
-WireText _wireOfClient(String s) =>
-    WireText.parse(s) ??
-    (throw ArgumentError.value(s, 'id', 'not 1 to 256 printable characters'));
 
 WireText _wire(Object? raw, FieldPath at) =>
     _wireOrNull(raw, at) ??
@@ -274,12 +222,4 @@ WireText? _wireOrNull(Object? raw, FieldPath at) {
     if (WireText.parse(text) case final wire?) return wire;
   }
   throw JsonFieldException.at(at, const WantedPhrase('an address or id'));
-}
-
-Uint8List _base64(String text, FieldPath at) {
-  try {
-    return base64.decode(text);
-  } on FormatException {
-    throw JsonFieldException.at(at, const WantedPhrase('base64'));
-  }
 }
