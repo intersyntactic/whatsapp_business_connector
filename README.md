@@ -1,6 +1,6 @@
-# is_whatsapp_conversation_connector
+# is_whatsapp_connector
 
-The WhatsApp conversation connector for intersyntactic: what people say to
+WhatsApp's connector for intersyntactic: what people say to
 Claude's WhatsApp number, taken in as events in the logbook, and the docking
 station's reading of them.
 
@@ -86,7 +86,7 @@ Meta ──POST (X-Hub-Signature-256)──▶ relay ──event, byte for byte�
 - **Meta's signature carries no time.** A captured body stays validly signed
   for good. The docking station's event keys keep a replay from counting
   twice. The repeat filter here is meant to go
-  ([#20](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/20)).
+  ([#20](https://github.com/intersyntactic/whatsapp_connector/issues/20)).
 - **Repeats are keyed by what a body carries:** a message by its id, a status
   by its message, state and participant (a group sends `delivered` and `read`
   once per participant).
@@ -117,7 +117,7 @@ This relay writes to the logbook itself rather than through
 [What a source must supply](https://github.com/intersyntactic/relay/blob/main/DESIGN.md#what-a-source-must-supply)
 and keeps its rules by hand. Where it falls short, the issue is linked.
 Moving onto is_relay's `RelayServer` would close most of them at once:
-[#26](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/26).
+[#26](https://github.com/intersyntactic/whatsapp_connector/issues/26).
 
 Meta's facts below are from its
 [WhatsApp webhooks page](https://developers.facebook.com/docs/whatsapp/webhooks).
@@ -130,21 +130,21 @@ Meta's facts below are from its
    webhook body. Each keeps its message's `id`, so the `EventKey` survives
    the cut, and the cut is deterministic for the same bytes in. It carries
    **no version**:
-   [#25](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/25).
+   [#25](https://github.com/intersyntactic/whatsapp_connector/issues/25).
 2. **The budget.** Meta publishes no deadline for an answer. There is no
    single budget: the body read gets 10 s, then each item's write gets 5 s
    in turn, so a batch of N items can take 10 s + 5 s × N:
-   [#22](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/22).
+   [#22](https://github.com/intersyntactic/whatsapp_connector/issues/22).
 3. **The body cap and the write-rate bound.** The cap is 1 MiB, refused
    at the door when declared, while reading when not. Meta's payloads "can
    be up to 3 MB", so the cap refuses honest traffic:
-   [#19](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/19).
+   [#19](https://github.com/intersyntactic/whatsapp_connector/issues/19).
    A body over the cap with no `Content-Length` crashes the handler, which
    answers nothing:
-   [#18](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/18), fixed
-   by [#28](https://github.com/intersyntactic/whatsapp_conversation_connector/pull/28).
+   [#18](https://github.com/intersyntactic/whatsapp_connector/issues/18), fixed
+   by [#28](https://github.com/intersyntactic/whatsapp_connector/pull/28).
    There is no write-rate bound:
-   [#24](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/24).
+   [#24](https://github.com/intersyntactic/whatsapp_connector/issues/24).
 4. **A non-2xx.** Meta retries any answer other than 200 "with decreasing
    frequency until the request succeeds, for up to 7 days", refusals
    included, and sends retries to every app subscribed to the account,
@@ -179,16 +179,16 @@ Meta's facts below are from its
 is_relay's own rules:
 
 - **No seen set.** It keeps one, and answers a repeat 200 without a write:
-  [#20](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/20).
+  [#20](https://github.com/intersyntactic/whatsapp_connector/issues/20).
 - **No 2xx without a write.** Broken twice: by the repeat answer above, and
   by a delivery for another number, answered 200 and not recorded:
-  [#21](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/21).
+  [#21](https://github.com/intersyntactic/whatsapp_connector/issues/21).
   Every other 200 follows a write of every item.
 - **A cap on requests in flight.** None:
-  [#23](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/23).
+  [#23](https://github.com/intersyntactic/whatsapp_connector/issues/23).
 - **The write's timeout is the budget remaining.** It is a fixed 5 s per
   item:
-  [#22](https://github.com/intersyntactic/whatsapp_conversation_connector/issues/22).
+  [#22](https://github.com/intersyntactic/whatsapp_connector/issues/22).
 
 ## Tests
 

@@ -1,10 +1,10 @@
-name: is_whatsapp_conversation_connector
+name: is_whatsapp_connector
 description: >-
-  The WhatsApp conversation connector for intersyntactic: what people say
+  WhatsApp's connector for intersyntactic: what people say
   in a WhatsApp group, taken in from Meta's webhooks, and the way back out
   as web requests a web request driver signs.
-version: 0.7.0
-repository: https://github.com/intersyntactic/whatsapp_conversation_connector
+version: 0.8.0
+repository: https://github.com/intersyntactic/whatsapp_connector
 
 environment:
   sdk: ^3.13.0
