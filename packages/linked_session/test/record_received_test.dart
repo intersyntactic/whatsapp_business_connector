@@ -110,4 +110,32 @@ void main() {
       await expectLater(deliver()(received()), throwsA(isA<NotRecorded>()));
     });
   }
+
+  test('a message the phone sends by phone number alone is recorded under the '
+      'LID an earlier message paired it with', () async {
+    final record = deliver();
+    await record(
+      received(
+        id: '3EB0AAAAAAAAAAAAAAA1',
+        chat: theirPhone,
+        chatInOtherForm: theirLid,
+      ),
+    );
+    await record(
+      received(
+        id: '3EB0AAAAAAAAAAAAAAA2',
+        chat: theirPhone,
+        sender: theirPhone,
+      ),
+    );
+    final second = jsonDecode(
+      utf8.decode(
+        logbook.entries.last.$2.sublist(
+          logbook.entries.last.$2.indexOf(0x0a) + 1,
+        ),
+      ),
+    );
+    expect(second, containsPair('chatInOtherForm', theirLid));
+    expect(second, containsPair('senderInOtherForm', theirLid));
+  });
 }

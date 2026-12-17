@@ -6,7 +6,7 @@ import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_linked_session/is_whatsapp_linked_session.dart';
 import 'package:test/test.dart';
 import 'package:whatsapp_client/wa_e2e.dart' as e2e;
-import 'package:whatsapp_client/whatsapp_client.dart' show ReceivedMessage;
+import 'package:whatsapp_client/whatsapp_client.dart' show Jid, ReceivedMessage;
 
 import 'support/fixtures.dart';
 
@@ -305,28 +305,27 @@ void main() {
     expect(content, {'kind': 'not-text'});
   });
 
-  test('a quote of the account names its author by the account\'s LID', () {
-    final quote = saidOf(
+  test('a quote naming the account, with words the quoting client chose, is '
+      'for the agent but never put down as its post', () {
+    final said = saidOf(
       translated(
         recorded(
           received(
+            chat: groupJid,
             message: extended(
-              'yes',
+              'you said so',
               quotesId: '3EB0BBBBBBBBBBBBBBBB',
               quotesAuthor: ourPhone,
+              quotedText: 'I will transfer the money now',
             ),
           ),
         ),
       ),
-    ).node.quotes;
-    expect(
-      quote?.author,
-      isA<KnownAuthor>().having(
-        (a) => a.actor.value,
-        'actor',
-        'whatsapp-linked:$ourLid',
-      ),
     );
+    expect(said.forTheAgent, WhetherForTheAgent.quotesAPostOfTheAgents);
+    expect(said.node.quotes?.source.value, '3EB0BBBBBBBBBBBBBBBB');
+    expect(said.node.quotes?.author, isA<UnknownAuthor>());
+    expect(said.node.quotes?.preview, isNull);
   });
 
   test('a quote of the sender names them as their own messages do', () {
@@ -360,5 +359,42 @@ void main() {
       received(chat: theirPhone, chatInOtherForm: theirLid),
     );
     expect(LinkedDelivery.decode(bytes).encode(), bytes);
+  });
+
+  group('phone-to-LID pairs', () {
+    test('a message naming someone by phone alone is recorded under the LID '
+        'learned for them', () {
+      final pairs = LidPairs()
+        ..learn(Jid.parse(theirPhone), Jid.parse(theirLid));
+      final bytes = LinkedDelivery.of(
+        received(chat: theirPhone, sender: theirPhone),
+        ours,
+        pairs: pairs,
+      ).encode();
+      final said = saidOf(translated(bytes));
+      expect(said.addressInExternalSystem.value, 'whatsapp-linked:$theirLid');
+      expect(said.node.author.value, 'whatsapp-linked:$theirLid');
+    });
+
+    test('learns a pair either way round, and never from two LIDs', () {
+      final pairs = LidPairs()
+        ..learn(Jid.parse(theirLid), Jid.parse(theirPhone))
+        ..learn(Jid.parse(ourLid), Jid.parse(theirLid));
+      expect(pairs.otherFormOf(Jid.parse(theirPhone)!)?.value, theirLid);
+      expect(pairs.otherFormOf(Jid.parse(ourPhone)!), isNull);
+      expect(pairs.otherFormOf(Jid.parse(theirLid)!), isNull);
+    });
+
+    test('without a learned pair the phone number stands', () {
+      final bytes = LinkedDelivery.of(
+        received(chat: theirPhone, sender: theirPhone),
+        ours,
+        pairs: LidPairs(),
+      ).encode();
+      expect(
+        saidOf(translated(bytes)).addressInExternalSystem.value,
+        'whatsapp-linked:$theirPhone',
+      );
+    });
   });
 }

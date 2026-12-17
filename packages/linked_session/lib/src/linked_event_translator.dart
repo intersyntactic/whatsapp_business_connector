@@ -130,8 +130,13 @@ final class LinkedEventTranslator implements TranslatesRelayedEvents {
   }
 
   /// [quote] in the docking station's terms. Its author is named the way
-  /// the same person's own messages are: by LID for the account, and for the
-  /// message's own sender when the stanza gave both forms.
+  /// the same person's own messages are, by LID for the message's own
+  /// sender when the stanza gave both forms.
+  ///
+  /// A quote that names this account is recorded with its author unknown
+  /// and no preview: the quoted words come from the quoting client, which
+  /// can be anyone's, so they are never put down as the agent's own post.
+  /// Whether it is for the agent is still read from it.
   static _QuoteRead _quoteOf(
     LinkedQuote? quote,
     _Account account,
@@ -144,10 +149,12 @@ final class LinkedEventTranslator implements TranslatesRelayedEvents {
     };
     if (source == null) return const _QuoteUnreadable();
     final named = quote.participant?.jid;
+    if (account.isThisAccount(named)) {
+      return _Quoted(Quote(source: source, author: const UnknownAuthor(null)));
+    }
     final senderNamed = WhatsAppJid.parse(d.sender.value);
     final WhatsAppJid? author = switch (named) {
       null => null,
-      _ when account.isThisAccount(named) => account.lid,
       _ when named == senderNamed => _person(d.sender, d.senderInOtherForm),
       _ when named.server == WhatsAppJidServer.group => null,
       _ => named,

@@ -24,7 +24,7 @@ dependencies:
   whatsapp_client:
     git:
       url: https://github.com/enspyrco/whatsapp_client
-      ref: 5c9db9509e6b60ac45df50ceda815fd9ec0da825
+      ref: v0.1.0
 
 dev_dependencies:
   is_content_id: ^0.2.1

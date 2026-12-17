@@ -517,8 +517,8 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "5c9db9509e6b60ac45df50ceda815fd9ec0da825"
-      resolved-ref: "5c9db9509e6b60ac45df50ceda815fd9ec0da825"
+      ref: "v0.1.0"
+      resolved-ref: "6f2084597a60db8b332e8dd5c405575447427c27"
       url: "https://github.com/enspyrco/whatsapp_client"
     source: git
     version: "0.1.0"

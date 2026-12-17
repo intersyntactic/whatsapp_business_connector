@@ -34,6 +34,17 @@ spare number, never your own.
   quotes a message the account sent. A one-to-one chat is named by the
   other person's LID, so one person is one chat whichever form WhatsApp
   names them by.
+- A message the phone sends on, when this device couldn't read the
+  original, names people by one form only. The session learns which phone
+  number goes with which LID from every message that gives both, and
+  records such a message under the LID when it knows it. The pairs are kept
+  in memory and learned again after a restart. A message recorded before
+  its pair was known keeps the phone number, and since the logbook is only
+  ever added to, it is never corrected afterwards.
+- A quote that names the account is for the agent, but its author is
+  recorded as unknown and its quoted words are dropped: they come from the
+  quoting client, which can be anyone's, so they are never put down as the
+  agent's own post.
 - A message the account itself sent, from its phone or another device, is
   never admitted, so the agent never hears itself. Media, polls, reactions
   and other content are recorded but admit nothing yet.
