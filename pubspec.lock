@@ -517,11 +517,11 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v0.1.2"
-      resolved-ref: "447aceb45c65e5ec2b74d4c64a16946d5011f772"
+      ref: "v0.1.3"
+      resolved-ref: "7ad5555c3a9c1a299ca87c5dab6d0baa2e5a17dd"
       url: "https://github.com/enspyrco/whatsapp_client"
     source: git
-    version: "0.1.2"
+    version: "0.1.3"
   yaml:
     dependency: transitive
     description:

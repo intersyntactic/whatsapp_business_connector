@@ -198,7 +198,16 @@ void main() {
 
     for (final (name, LooksUpUsers lookUpUsers) in [
       (
-        'fails',
+        'times out in the client',
+        (lookup, users) async => throw const InfoQueryTimedOut(IqId('any-id')),
+      ),
+      (
+        'goes unanswered',
+        (lookup, users) async =>
+            throw const InfoQueryUnanswered(IqId('any-id')),
+      ),
+      (
+        'loses its connection',
         (lookup, users) async =>
             throw const SocketException('connection dropped'),
       ),
