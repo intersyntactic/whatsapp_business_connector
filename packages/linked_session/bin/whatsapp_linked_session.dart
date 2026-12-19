@@ -58,6 +58,8 @@ Future<void> main() async {
   }
 
   final writer = LogbookWriter(socketPath);
+  // deliver is made before the client it asks; a lookup waits for it.
+  final started = Completer<Client>();
   final client = await Client.start(
     credentials: saved,
     save: device.credentials.save,
@@ -68,11 +70,16 @@ Future<void> main() async {
       deliver: recordReceived(
         account: addressesOf(account),
         write: writer.write,
+        lookUpLids: lidsLookedUpWith(
+          (lookup, users) async =>
+              (await started.future).lookUpUsers(lookup, users),
+        ),
       ),
     ),
     askPhoneToResend: true,
     reconnect: true,
   );
+  started.complete(client);
   stdout.writeln('whatsapp linked session as ${account.lid}');
 
   final stopSignals = [

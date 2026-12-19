@@ -36,11 +36,13 @@ spare number, never your own.
   names them by.
 - A message the phone sends on, when this device couldn't read the
   original, names people by one form only. The session learns which phone
-  number goes with which LID from every message that gives both, and
-  records such a message under the LID when it knows it. The pairs are kept
-  in memory and learned again after a restart. A message recorded before
-  its pair was known keeps the phone number, and since the logbook is only
-  ever added to, it is never corrected afterwards.
+  number goes with which LID from every message that gives both. For a
+  number with no pair known, it asks WhatsApp for the LID before recording
+  (a user lookup, never a send), and records the message under the LID.
+  The pairs are kept in memory and learned again after a restart. A lookup
+  that fails, finds nothing or takes over 5 seconds leaves the message under
+  the phone number, and since the logbook is only ever added to, it is never
+  corrected afterwards.
 - A quote that names the account is for the agent, but its author is
   recorded as unknown and its quoted words are dropped: they come from the
   quoting client, which can be anyone's, so they are never put down as the

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -8,7 +9,7 @@ import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart' show Kind;
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_linked_session/is_whatsapp_linked_session.dart';
 import 'package:test/test.dart';
-import 'package:whatsapp_client/whatsapp_client.dart' show ReceivedMessage;
+import 'package:whatsapp_client/whatsapp_client.dart';
 
 import 'support/fixtures.dart';
 
@@ -74,11 +75,20 @@ void main() {
   setUp(() async => logbook = await _Logbook.start());
   tearDown(() => logbook.stop());
 
-  Future<void> Function(ReceivedMessage) deliver() => recordReceived(
+  Future<void> Function(ReceivedMessage) deliver({
+    LooksUpLids lookUpLids = _lookUpNothing,
+  }) => recordReceived(
     account: ours,
     write: LogbookWriter(logbook.path).write,
+    lookUpLids: lookUpLids,
     now: () => DateTime.utc(2026, 12, 18, 6, 45),
   );
+
+  /// The last entry's delivery, as JSON.
+  Object? lastDelivery() {
+    final body = logbook.entries.last.$2;
+    return jsonDecode(utf8.decode(body.sublist(body.indexOf(0x0a) + 1)));
+  }
 
   test('records a message as one whatsapp-linked-event entry, translated, '
       'its delivery after the head', () async {
@@ -138,4 +148,98 @@ void main() {
     expect(second, containsPair('chatInOtherForm', theirLid));
     expect(second, containsPair('senderInOtherForm', theirLid));
   });
+
+  group('a message the phone sends by phone number alone, with no pair '
+      'known', () {
+    ReceivedMessage fromPhone() => received(
+      id: '3EB0AAAAAAAAAAAAAAA3',
+      chat: theirPhone,
+      sender: ourPhone,
+      fromThisAccount: true,
+    );
+
+    test('is recorded under the LID a lookup finds, and the pair is kept, '
+        'so the next message asks nothing', () async {
+      final asked = <List<UserAtServerJid>>[];
+      final record = deliver(
+        lookUpLids: lidsLookedUpWith((lookup, users) async {
+          asked.add(users);
+          expect(lookup, UserSyncLookup.userInfo);
+          return [
+            (user: _jid(theirPhone), devices: const [], lid: _jid(theirLid)),
+          ];
+        }),
+      );
+      await record(fromPhone());
+      expect(lastDelivery(), containsPair('chatInOtherForm', theirLid));
+      expect(lastDelivery(), containsPair('senderInOtherForm', ourLid));
+      await record(fromPhone());
+      expect(asked, [
+        [_jid(theirPhone)],
+      ]);
+    });
+
+    test(
+      'asks nothing when the stanza or an earlier message gave the pair',
+      () async {
+        var asked = 0;
+        final record = deliver(
+          lookUpLids: (phoneNumbers) async {
+            asked++;
+            return const {};
+          },
+        );
+        await record(received(chat: theirPhone, chatInOtherForm: theirLid));
+        await record(received(chat: theirPhone, sender: theirPhone));
+        expect(asked, 0);
+        expect(lastDelivery(), containsPair('senderInOtherForm', theirLid));
+      },
+    );
+
+    for (final (name, LooksUpUsers lookUpUsers) in [
+      (
+        'fails',
+        (lookup, users) async =>
+            throw const SocketException('connection dropped'),
+      ),
+      (
+        'finds no LID',
+        (lookup, users) async => [
+          (user: _jid(theirPhone), devices: const <DeviceJid>[], lid: null),
+        ],
+      ),
+      ('answers for no one', (lookup, users) async => const []),
+    ]) {
+      test(
+        'is recorded under the phone number when the lookup $name',
+        () async {
+          await deliver(lookUpLids: lidsLookedUpWith(lookUpUsers))(fromPhone());
+          expect(lastDelivery(), isNot(contains('chatInOtherForm')));
+          expect(lastDelivery(), containsPair('chat', theirPhone));
+        },
+      );
+    }
+
+    test('is recorded under the phone number when the lookup never answers, '
+        'once the timeout passes', () async {
+      final never = Completer<List<UserSyncEntry>>();
+      await deliver(
+        lookUpLids: lidsLookedUpWith(
+          (lookup, users) => never.future,
+          timeout: const Duration(milliseconds: 20),
+        ),
+      )(fromPhone());
+      expect(lastDelivery(), isNot(contains('chatInOtherForm')));
+      expect(logbook.entries, hasLength(1));
+    });
+  });
 }
+
+Future<Map<UserAtServerJid, UserAtServerJid>> _lookUpNothing(
+  List<UserAtServerJid> phoneNumbers,
+) async => const {};
+
+UserAtServerJid _jid(String text) => switch (Jid.parse(text)) {
+  final UserAtServerJid jid => jid,
+  final other => throw ArgumentError.value(other, 'text'),
+};
