@@ -1,7 +1,7 @@
-name: whatsapp_connector
+name: whatsapp_business_connector
 description: >
-  The workspace of WhatsApp's connector: is_whatsapp_relay, resolved into
-  one lock.
+  The workspace of the WhatsApp Business connector: is_whatsapp_business_relay,
+  resolved into one lock.
 publish_to: none
 
 environment:
