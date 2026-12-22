@@ -9,8 +9,14 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 - Renamed from is_whatsapp_relay to is_whatsapp_business_relay, in the
   repo renamed from whatsapp_connector to whatsapp_business_connector: it
   serves Meta's WhatsApp Business Platform (the Cloud API). The program is
-  now `whatsapp-business-relay`; what it checks and the entries it writes
-  are unchanged.
+  now `whatsapp-business-relay`.
+- The number check is an allowlist: a POST is recorded only when every
+  change in it names this relay's phone number id in
+  `value.metadata.phone_number_id`. A group change, an unknown field, a
+  change whose number is missing or not a string, or an entry whose
+  changes can't be read now refuses the POST (403, with an alarm), where
+  before it was left out of the check and the POST recorded. A body with
+  no changes is refused (400).
 
 ## 0.9.0
 

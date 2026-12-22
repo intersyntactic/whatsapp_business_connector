@@ -79,8 +79,26 @@ const mutants = <Mutant>[
   (
     name: 'phone number check deleted',
     file: 'lib/src/whatsapp_delivery_check.dart',
-    from: '    if (others.isNotEmpty) {',
-    to: '    if (others.isNotEmpty && false) {',
+    from: '    if (notOurs.isNotEmpty) {',
+    to: '    if (notOurs.isNotEmpty && false) {',
+  ),
+  (
+    name: 'a change naming no number passes',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: '        if (n != phoneNumberId) n?.toString() ?? \'none\',',
+    to: '        if (n != null && n != phoneNumberId) n.toString(),',
+  ),
+  (
+    name: 'a body with no changes passes',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: '    if (named.isEmpty) {',
+    to: '    if (named.isEmpty && false) {',
+  ),
+  (
+    name: 'an unreadable entry is skipped',
+    file: 'lib/src/whatsapp_delivery.dart',
+    from: '        numbersNamed.add(null);',
+    to: '',
   ),
   (
     name: 'malformed quoted id quotes nothing',
