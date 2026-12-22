@@ -79,8 +79,8 @@ final class WhatsAppDeliveryCheck implements ChecksDeliveries<MetaSignature> {
   /// account's other numbers too, and a signature proves only the app.
   final PhoneNumberId phoneNumberId;
 
-  /// Where a POST for another number is reported: only a callback set
-  /// wrongly sends one here.
+  /// Where a POST with a change for another number, or for none, is
+  /// reported: only a callback set wrongly sends one here.
   final void Function(String line) log;
 
   @override
@@ -113,11 +113,21 @@ final class WhatsAppDeliveryCheck implements ChecksDeliveries<MetaSignature> {
         'signed, but not a webhook body',
       );
     }
-    final others = delivery.phoneNumberIds.difference({phoneNumberId});
-    if (others.isNotEmpty) {
+    final named = delivery.numbersNamed;
+    if (named.isEmpty) {
+      return const Refuse(RefusalStatus.badRequest, 'signed, but no changes');
+    }
+    // Recorded only when every change names this number: a change that
+    // names another, or none, may be another number's traffic.
+    final notOurs = [
+      for (final n in named)
+        if (n != phoneNumberId) n?.toString() ?? 'none',
+    ];
+    if (notOurs.isNotEmpty) {
       log(
-        'alarm: whatsapp relay: a POST for phone number ${others.join(',')}, '
-        'not $phoneNumberId: check the number\'s override_callback_uri',
+        'alarm: whatsapp relay: a POST with changes for phone number '
+        '${notOurs.toSet().join(',')}, not $phoneNumberId: check the '
+        'number\'s override_callback_uri',
       );
       return const Refuse(RefusalStatus.forbidden, 'not this relay\'s number');
     }

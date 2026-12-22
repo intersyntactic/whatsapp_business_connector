@@ -242,6 +242,102 @@ void main() {
       ]);
       expect(decide(body), RefusalStatus.forbidden);
     });
+
+    group('records only when every change names our number', () {
+      Map<String, Object?> groupChange(Map<String, Object?>? meta) => {
+        'field': 'group_participants_update',
+        'value': {
+          'messaging_product': 'whatsapp',
+          'metadata': ?meta,
+          'groups': [
+            {'group_id': groupId},
+          ],
+        },
+      };
+
+      test('records a group change for our number', () {
+        expect(
+          decide(webhookBody([groupChange(metadata(ourPhoneId))])),
+          'record',
+        );
+      });
+
+      test('refuses a group change for another number, with an alarm', () {
+        expect(
+          decide(webhookBody([groupChange(metadata(otherPhoneId))])),
+          RefusalStatus.forbidden,
+        );
+        expect(alarms.single, contains(otherPhoneId));
+      });
+
+      test('refuses a group change that names no number', () {
+        expect(
+          decide(webhookBody([groupChange(null)])),
+          RefusalStatus.forbidden,
+        );
+        expect(alarms.single, contains('none'));
+      });
+
+      test('refuses a messages change whose number is not a string', () {
+        final body = webhookBody([
+          {
+            'field': 'messages',
+            'value': {
+              'metadata': {'phone_number_id': int.parse(otherPhoneId)},
+              'messages': [
+                {
+                  'id': 'wamid.A',
+                  'from_user_id': 'u',
+                  'type': 'text',
+                  'text': {'body': 'hi'},
+                },
+              ],
+            },
+          },
+        ]);
+        expect(decide(body), RefusalStatus.forbidden);
+      });
+
+      test('refuses a field this relay does not know, beside ours', () {
+        final body = webhookBody([
+          textMessageChange(),
+          {
+            'field': 'account_update',
+            'value': {'phone_number': otherPhoneId},
+          },
+        ]);
+        expect(decide(body), RefusalStatus.forbidden);
+      });
+
+      test('refuses an entry whose changes are not a list, beside ours', () {
+        final body = utf8.encode(
+          jsonEncode({
+            'object': 'whatsapp_business_account',
+            'entry': [
+              {
+                'id': '900000000000001',
+                'changes': [textMessageChange()],
+              },
+              {'id': '900000000000002', 'changes': 'x'},
+            ],
+          }),
+        );
+        expect(decide(body), RefusalStatus.forbidden);
+      });
+
+      test('refuses a body with no changes at all', () {
+        for (final body in [
+          '{"object":"whatsapp_business_account","entry":[]}',
+          '{"object":"whatsapp_business_account","entry":[{"changes":[]}]}',
+        ]) {
+          expect(
+            decide(utf8.encode(body)),
+            RefusalStatus.badRequest,
+            reason: body,
+          );
+        }
+      });
+    });
   });
 
   group('the parse', () {

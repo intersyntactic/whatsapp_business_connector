@@ -15,9 +15,16 @@ import 'package:checked_json/checked_json.dart';
 import 'whatsapp_ids.dart';
 
 final class WhatsAppDelivery {
-  const WhatsAppDelivery._(this.changes);
+  const WhatsAppDelivery._(this.changes, this.numbersNamed);
 
   final List<WhatsAppChange> changes;
+
+  /// The business number each change in the body names, one per change and
+  /// in the body's order, whether or not the change itself could be read:
+  /// null for a change, or an entry's changes, that names none readable.
+  /// The check holds every one of these to its own number, so a part the
+  /// parse leaves out can't carry another number's traffic past it.
+  final List<PhoneNumberId?> numbersNamed;
 
   /// Every message in every `messages` change, in the body's order.
   Iterable<InboundMessage> get messages => [
@@ -34,12 +41,6 @@ final class WhatsAppDelivery {
     for (final c in changes)
       if (c case MessagesChange(:final statuses)) ...statuses,
   ];
-
-  /// The business numbers the `messages` changes are for.
-  Set<PhoneNumberId> get phoneNumberIds => {
-    for (final c in changes)
-      if (c case MessagesChange(:final phoneNumberId)) phoneNumberId,
-  };
 
   /// [bytes] as a delivery; null unless they are a JSON object whose
   /// `object` is `whatsapp_business_account` and whose `entry` is a list.
@@ -58,13 +59,37 @@ final class WhatsAppDelivery {
     } on FormatException {
       return null;
     }
+    final changes = <WhatsAppChange>[];
+    final numbersNamed = <PhoneNumberId?>[];
+    for (final entry in entries) {
+      final List<JsonObject> listed;
+      try {
+        listed = entry.objects('changes');
+      } on FormatException {
+        numbersNamed.add(null);
+        continue;
+      }
+      for (final change in listed) {
+        numbersNamed.add(_numberNamedBy(change));
+        if (WhatsAppChange._read(change) case final read?) changes.add(read);
+      }
+    }
     return WhatsAppDelivery._(
-      List.unmodifiable([
-        for (final entry in entries)
-          for (final change in _orEmpty(() => entry.objects('changes')))
-            ?WhatsAppChange._read(change),
-      ]),
+      List.unmodifiable(changes),
+      List.unmodifiable(numbersNamed),
     );
+  }
+}
+
+/// The number [change] names in `value.metadata.phone_number_id`, whatever
+/// its field; null when it names none that reads as one.
+PhoneNumberId? _numberNamedBy(JsonObject change) {
+  try {
+    return PhoneNumberId.parse(
+      change.object('value').object('metadata').string('phone_number_id'),
+    );
+  } on FormatException {
+    return null;
   }
 }
 

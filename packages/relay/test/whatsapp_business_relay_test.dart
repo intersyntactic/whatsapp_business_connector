@@ -18,7 +18,9 @@ final class _Logbook {
   _Logbook._(this._server, this.socket, this._dir);
 
   static Future<_Logbook> start() async {
-    final dir = await Directory.systemTemp.createTemp('whatsapp-business-relay');
+    final dir = await Directory.systemTemp.createTemp(
+      'whatsapp-business-relay',
+    );
     final path = '${dir.path}/w.sock';
     final server = await ServerSocket.bind(
       InternetAddress(path, type: InternetAddressType.unix),
