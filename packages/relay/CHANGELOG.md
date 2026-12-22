@@ -16,7 +16,11 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
   change whose number is missing or not a string, or an entry whose
   changes can't be read now refuses the POST (403, with an alarm), where
   before it was left out of the check and the POST recorded. A body with
-  no changes is refused (400).
+  no changes is refused (400). So the relay must sit only behind one
+  number's `override_callback_uri`: account-level fields Meta sends without
+  metadata (account_update, template and quality updates) belong to the
+  app's callback, and one arriving here, even beside a real message,
+  refuses the whole POST.
 
 ## 0.9.0
 
