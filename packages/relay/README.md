@@ -1,4 +1,4 @@
-# is_whatsapp_relay
+# is_whatsapp_business_relay
 
 WhatsApp's relay for Meta's Cloud API, built on
 [is_relay](https://pub.dev/packages/is_relay)'s `RelayServer`: it checks each
@@ -45,7 +45,7 @@ Meta ──POST (X-Hub-Signature-256)──▶ RelayServer ──one entry per P
 CREDENTIALS_DIRECTORY=<holds meta-app-secret and whatsapp-verify-token> \
 WHATSAPP_PHONE_NUMBER_ID=<from GET /<WABA id>/phone_numbers> \
 LOGBOOK_SOCKET=<the logbook writer's socket, an absolute path> \
-  dart run is_whatsapp_relay:whatsapp-relay
+  dart run is_whatsapp_business_relay:whatsapp-business-relay
 ```
 
 It listens on `127.0.0.1:8088` for a TLS proxy in front, which must time out

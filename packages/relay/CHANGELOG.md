@@ -1,7 +1,16 @@
 # Changelog
 
-From 0.9.0 this is is_whatsapp_relay, tagged `is_whatsapp_relay-vX.Y.Z`
-(annotated) on main and not published: infra builds it from the tag.
+From 0.10.0 this is is_whatsapp_business_relay, tagged
+`is_whatsapp_business_relay-vX.Y.Z` (annotated) on main and not published:
+infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
+
+## 0.10.0
+
+- Renamed from is_whatsapp_relay to is_whatsapp_business_relay, in the
+  repo renamed from whatsapp_connector to whatsapp_business_connector: it
+  serves Meta's WhatsApp Business Platform (the Cloud API). The program is
+  now `whatsapp-business-relay`; what it checks and the entries it writes
+  are unchanged.
 
 ## 0.9.0
 
