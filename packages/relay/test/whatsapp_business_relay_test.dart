@@ -79,7 +79,7 @@ void main() {
     );
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     webhook = Uri.parse('http://127.0.0.1:${server.port}/whatsapp/webhook');
-    unawaited(serveWhatsAppRelay(server, relay, token));
+    unawaited(serveWhatsAppRelay(server, relay, token, log: logged.add));
   });
 
   tearDown(() async {
@@ -164,6 +164,7 @@ void main() {
     expect(status, 200);
     expect(text, '1158201444');
     expect(logbook.entries, isEmpty);
+    expect(logged, ['whatsapp relay: handshake 200']);
   });
 
   test('refuses a handshake with the wrong token', () async {
@@ -180,6 +181,7 @@ void main() {
     );
     expect(status, 403);
     expect(text, isEmpty);
+    expect(logged, ['whatsapp relay: handshake 403']);
   });
 
   test('refuses a handshake whose query doesn\'t decode, and keeps '
@@ -188,6 +190,7 @@ void main() {
       (c) => c.getUrl(Uri.parse('$webhook?hub.mode=%ff')),
     );
     expect(status, 403);
+    expect(logged, ['whatsapp relay: handshake 403']);
     final body = webhookBody([textMessageChange()]);
     expect((await post(body)).$1, 200);
   });

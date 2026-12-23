@@ -174,18 +174,24 @@ final _challenge = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
 /// Serves [server]: Meta's handshake answered here under [token], every
 /// other request handed to [relay]. Handshakes are answered unread, and at
-/// most [maxHandshakesInFlight] at once; one past that is dropped.
+/// most [maxHandshakesInFlight] at once; one past that is dropped. Each
+/// handshake's answer, or its drop, is one line to [log].
 Future<void> serveWhatsAppRelay(
   HttpServer server,
   RelayServer<MetaSignature> relay,
   WebhookVerifyToken token, {
   int maxHandshakesInFlight = 8,
+  void Function(String line) log = writeLineToStderr,
 }) async {
   var handshakesInFlight = 0;
   await for (final req in server) {
     if (!isHandshake(req.method, req.uri.path)) {
       unawaited(relay.handle(req));
     } else if (handshakesInFlight >= maxHandshakesInFlight) {
+      log(
+        'whatsapp relay: handshake dropped, $maxHandshakesInFlight '
+        'already in flight',
+      );
       unawaited(_drop(req));
     } else {
       handshakesInFlight++;
@@ -193,6 +199,7 @@ Future<void> serveWhatsAppRelay(
         answerHandshakeRequest(
           req,
           token,
+          log: log,
         ).whenComplete(() => handshakesInFlight--),
       );
     }
@@ -218,18 +225,25 @@ bool isHandshake(String method, String path) =>
 /// with the challenge as plain text, or a bare 403. A query that doesn't
 /// decode is refused. The answer is written straight to the socket, which
 /// closes once it is flushed or after [flushWithin], so a sender that
-/// never reads can't hold it open.
+/// never reads can't hold it open. The status alone goes to [log]: never
+/// the query, which holds the token and the challenge.
 Future<void> answerHandshakeRequest(
   HttpRequest req,
   WebhookVerifyToken token, {
   Duration flushWithin = const Duration(seconds: 2),
+  void Function(String line) log = writeLineToStderr,
 }) async {
   final HandshakeAnswer answer;
   try {
     answer = answerHandshake(query: req.uri.queryParameters, token: token);
   } on FormatException {
+    log('whatsapp relay: handshake 403');
     return _answerRaw(req, '403 Forbidden', '', flushWithin);
   }
+  log(switch (answer) {
+    HandshakeAccepted() => 'whatsapp relay: handshake 200',
+    HandshakeRefused() => 'whatsapp relay: handshake 403',
+  });
   return switch (answer) {
     HandshakeAccepted(:final challenge) => _answerRaw(
       req,
