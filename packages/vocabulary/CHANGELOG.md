@@ -1,0 +1,10 @@
+## 0.1.0
+
+- `PhoneNumberId`, `GroupId` and `WhatsAppPhoneNumber`, moved here from
+  is_whatsapp_posting so the relay no longer depends on the posting program.
+- `WhatsAppPin`, the names a WhatsApp Cloud post endpoint pins, and
+  `whatsAppPostEndpoint`, the endpoint the relay records for a conversation.
+- `whatsAppPlatformName` and `whatsAppPlatform`: the one spelling of the
+  platform name `whatsapp` (a `PlatformName`, is_conversation_vocabulary
+  0.16), which the relay's addresses and endpoints and every WhatsApp post
+  shape use.

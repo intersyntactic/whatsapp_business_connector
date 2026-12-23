@@ -1,0 +1,28 @@
+name: is_whatsapp_posting
+description: >
+  The agent's posts to WhatsApp through Meta's Cloud API: a granted post
+  drawn into the bodies of the requests the flight director checks against
+  WhatsApp's post shape, and that shape as data for sign-off.
+version: 0.1.0
+repository: https://github.com/intersyntactic/whatsapp_connector
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+executables:
+  whatsapp-post-drawing: whatsapp_post_drawing
+
+dependencies:
+  characters: ^1.4.1
+  checked_json: ^0.7.6
+  is_conversation_vocabulary: ^0.16.0
+  is_node_vocabulary: ^0.1.0
+  is_web_request_vocabulary: ^0.13.0
+  is_whatsapp_vocabulary: ^0.1.0
+
+dev_dependencies:
+  is_account_vocabulary: ^0.2.0
+  lints: ^6.1.0
+  test: ^1.33.0

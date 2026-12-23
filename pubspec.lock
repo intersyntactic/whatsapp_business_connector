@@ -41,6 +41,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  characters:
+    dependency: transitive
+    description:
+      name: characters
+      sha256: faf38497bda5ead2a8c7615f4f7939df04333478bf32e4173fcb06d428b5716b
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.1"
   checked_json:
     dependency: transitive
     description:
@@ -170,13 +178,13 @@ packages:
     source: hosted
     version: "0.2.1"
   is_conversation_vocabulary:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: is_conversation_vocabulary
-      sha256: "872c64dd4697053e7616587a2690e7909dd4740fad73da9b0c93bc8eb0285d92"
+      sha256: "2c5a6dfa14cdc741cad6be25508f87392d65ce57b0edf002b87a600e835f231f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.16.0"
   is_logbook_client:
     dependency: transitive
     description:

@@ -211,6 +211,7 @@ final class InboundMessage {
   const InboundMessage._({
     required this.id,
     required this.from,
+    required this.fromPhone,
     required this.group,
     required this.sentAt,
     required this.text,
@@ -222,6 +223,11 @@ final class InboundMessage {
   /// The sender's business-scoped user id, `from_user_id`. Meta sends it
   /// even when it withholds the phone number.
   final WhatsAppUserId? from;
+
+  /// The sender's phone number, `from`, when Meta gives one that is digits
+  /// only. Meta withholds it for a user with a username, and anything else
+  /// there is read as none, since a post to one person goes to it.
+  final WhatsAppPhoneNumber? fromPhone;
 
   final GroupId? group;
 
@@ -246,6 +252,11 @@ final class InboundMessage {
         },
         // A group id present but malformed refuses the message: read as
         // absent, a group's message would become a chat with its sender.
+        fromPhone: switch (m.raw('from')) {
+          // wire-ok: Meta's sender phone, read once here; not digits is none.
+          final String s => WhatsAppPhoneNumber.parse(s),
+          _ => null,
+        },
         group: switch (m.stringOrNull('group_id')) {
           final s? =>
             GroupId.parse(s) ??

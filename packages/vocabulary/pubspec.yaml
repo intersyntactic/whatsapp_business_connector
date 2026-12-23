@@ -1,0 +1,19 @@
+name: is_whatsapp_vocabulary
+description: >
+  What WhatsApp's Cloud API relay and its posting program must agree on:
+  the ids a post is addressed by, and the pinned values of a conversation's
+  post endpoint.
+version: 0.1.0
+repository: https://github.com/intersyntactic/whatsapp_connector
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  is_conversation_vocabulary: ^0.16.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0

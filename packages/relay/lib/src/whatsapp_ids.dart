@@ -1,30 +1,11 @@
 /// The ids Meta's webhooks carry, each read once at the wire into a type
-/// that only a valid value can be.
+/// that only a valid value can be. A business number's id, a group's id and
+/// a phone number are is_whatsapp_vocabulary's, since a post is addressed by
+/// them too.
 library;
 
-/// A business phone number's id on the Cloud API: digits, never the phone
-/// number itself. One WhatsApp business account holds several, and the
-/// webhook's `metadata.phone_number_id` says which one a change is for.
-final class PhoneNumberId {
-  const PhoneNumberId._(this.value);
-
-  final String value;
-
-  static PhoneNumberId? parse(String s) =>
-      _digits.hasMatch(s) ? PhoneNumberId._(s) : null;
-
-  static final _digits = RegExp(r'^[0-9]{5,30}$');
-
-  @override
-  bool operator ==(Object other) =>
-      other is PhoneNumberId && other.value == value;
-
-  @override
-  int get hashCode => value.hashCode;
-
-  @override
-  String toString() => value;
-}
+export 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart'
+    show GroupId, PhoneNumberId, WhatsAppPhoneNumber;
 
 /// A message's id, `wamid.` and then Meta's base64: the same for a message
 /// and every status about it, and for a redelivery of either.
@@ -41,27 +22,6 @@ final class WhatsAppMessageId {
   @override
   bool operator ==(Object other) =>
       other is WhatsAppMessageId && other.value == value;
-
-  @override
-  int get hashCode => value.hashCode;
-
-  @override
-  String toString() => value;
-}
-
-/// A group's id, as Meta names it in `group_id` and as `to` when the
-/// business sends to the group.
-final class GroupId {
-  const GroupId._(this.value);
-
-  final String value;
-
-  static GroupId? parse(String s) => _id.hasMatch(s) ? GroupId._(s) : null;
-
-  static final _id = RegExp(r'^[A-Za-z0-9+/=_-]{1,256}$');
-
-  @override
-  bool operator ==(Object other) => other is GroupId && other.value == value;
 
   @override
   int get hashCode => value.hashCode;

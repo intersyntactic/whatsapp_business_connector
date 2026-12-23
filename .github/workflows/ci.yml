@@ -35,3 +35,7 @@ jobs:
         working-directory: packages/relay
       - run: dart run tool/mutate.dart
         working-directory: packages/relay
+      - run: dart test
+        working-directory: packages/posting
+      - run: dart test
+        working-directory: packages/vocabulary

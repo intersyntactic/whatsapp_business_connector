@@ -1,11 +1,19 @@
 name: whatsapp_business_connector
 description: >
   The workspace of the WhatsApp Business connector: is_whatsapp_business_relay,
-  resolved into one lock.
+  is_whatsapp_posting and is_whatsapp_vocabulary, resolved into one lock.
 publish_to: none
 
 environment:
   sdk: ^3.13.0
 
 workspace:
+  - packages/posting
   - packages/relay
+  - packages/vocabulary
+
+# is_relayed_event_vocabulary 0.12, which is_relay 0.23 takes, still asks
+# for is_conversation_vocabulary ^0.14.0. Remove this when both release on
+# ^0.16.0; nothing tagged from this workspace may carry it.
+dependency_overrides:
+  is_conversation_vocabulary: 0.16.0
