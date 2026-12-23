@@ -13,14 +13,20 @@ const mutants = <Mutant>[
   (
     name: 'undecodable handshake query not caught',
     file: 'lib/src/whatsapp_delivery_check.dart',
-    from: '  } on FormatException {\n    return _answerRaw',
-    to: '  } on IOException {\n    return _answerRaw',
+    from: '  } on FormatException {\n    log(',
+    to: '  } on IOException {\n    log(',
   ),
   (
     name: 'handshake waits for the body',
     file: 'lib/src/whatsapp_delivery_check.dart',
     from: "    HandshakeRefused() => _answerRaw(req, '403 Forbidden', '', flushWithin),",
     to: "    HandshakeRefused() => req.drain<void>().then((_) => _answerRaw(req, '403 Forbidden', '', flushWithin)),",
+  ),
+  (
+    name: 'handshake log leaks the query',
+    file: 'lib/src/whatsapp_delivery_check.dart',
+    from: "    HandshakeRefused() => 'whatsapp relay: handshake 403',",
+    to: r"    HandshakeRefused() => 'whatsapp relay: handshake 403 ${req.uri.query}',",
   ),
   (
     name: 'header signature check deleted',
