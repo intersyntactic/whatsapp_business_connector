@@ -4,6 +4,14 @@ From 0.10.0 this is is_whatsapp_business_relay, tagged
 `is_whatsapp_business_relay-vX.Y.Z` (annotated) on main and not published:
 infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 
+## 0.10.1
+
+- Each sign-up handshake (Meta's `GET`) writes one line to stderr, the
+  journal: `whatsapp relay: handshake 200` or `handshake 403`, or
+  `handshake dropped` when too many are in flight. The line holds the
+  status only, never the token or the challenge, so a failed verify shows
+  up without leaking either.
+
 ## 0.10.0
 
 - Renamed from is_whatsapp_relay to is_whatsapp_business_relay, in the
