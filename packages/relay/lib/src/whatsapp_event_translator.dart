@@ -12,7 +12,7 @@
 /// nothing but the POST.
 ///
 /// Each message names where a post to its conversation goes, an
-/// is_whatsapp_vocabulary endpoint from the business number it came to: a
+/// is_whatsapp_business_vocabulary endpoint from the business number it came to: a
 /// group's posts go to the group, a one-to-one chat's to the sender's phone
 /// number. A sender Meta gives no digits-only phone number for, as for one
 /// with a username, has no endpoint, so the flight director refuses a post
@@ -31,7 +31,7 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         UserSaid;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart' show ActorId;
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart'
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
     show ToGroup, ToPerson, whatsAppPlatformName, whatsAppPostEndpoint;
 
 import 'whatsapp_delivery.dart';

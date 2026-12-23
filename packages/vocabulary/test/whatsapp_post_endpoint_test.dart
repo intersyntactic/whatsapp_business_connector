@@ -1,5 +1,5 @@
 import 'package:is_conversation_vocabulary/post_endpoint.dart';
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
 void main() {

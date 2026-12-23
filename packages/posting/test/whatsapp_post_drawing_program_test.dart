@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:checked_json/checked_json.dart' show JsonValue;
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart';
-import 'package:is_whatsapp_posting/is_whatsapp_posting.dart';
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart';
+import 'package:is_whatsapp_business_posting/is_whatsapp_business_posting.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
-import '../bin/whatsapp_post_drawing.dart' as program;
+import '../bin/whatsapp_business_post_drawing.dart' as program;
 
-/// whatsapp-post-drawing's contract: the candidate shape for sign-off, and
+/// whatsapp-business-post-drawing's contract: the candidate shape for sign-off, and
 /// a drawing by hand.
 void main() {
   final to = whatsAppPostEndpoint(

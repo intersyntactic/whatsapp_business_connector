@@ -1,6 +1,6 @@
 # Changelog
 
-is_whatsapp_posting is tagged `is_whatsapp_posting-vX.Y.Z` (annotated) on
+is_whatsapp_business_posting is tagged `is_whatsapp_business_posting-vX.Y.Z` (annotated) on
 main and not published.
 
 ## 0.1.0
@@ -18,7 +18,7 @@ main and not published.
   is is_conversation_vocabulary's `drawFromShape` of one piece, so no
   `switch` over the shape's body nodes is ours to keep up. The footer is
   always a message of its own.
-- The `whatsapp-post-drawing` program: `shape` prints the candidate shape,
+- The `whatsapp-business-post-drawing` program: `shape` prints the candidate shape,
   `draw` answers one post given on stdin.
 - Not yet: reading grants from the logbook, which waits on the flight
   director's allow entry wire form.

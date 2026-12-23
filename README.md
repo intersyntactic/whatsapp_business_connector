@@ -30,9 +30,9 @@ they resolve together into one `pubspec.lock`.
 
 | Package | Folder | Holds |
 |---|---|---|
-| `is_whatsapp_posting` | `packages/posting` | `whatsAppCloudShape`, WhatsApp's post shape as data for sign-off, and `drawWhatsAppPost`, also run as the `whatsapp-post-drawing` program: a granted post drawn into the body of each Cloud API request, or a refusal to draw it. Reading grants from the logbook is not built yet. [Its README](packages/posting/README.md). |
+| `is_whatsapp_business_posting` | `packages/posting` | `whatsAppCloudShape`, WhatsApp's post shape as data for sign-off, and `drawWhatsAppPost`, also run as the `whatsapp-business-post-drawing` program: a granted post drawn into the body of each Cloud API request, or a refusal to draw it. Reading grants from the logbook is not built yet. [Its README](packages/posting/README.md). |
 | `is_whatsapp_business_relay` | `packages/relay` | The `whatsapp-business-relay` program, the public entry point for Meta's webhooks: each POST's signature and business number checked, its bytes parsed, and `WhatsAppEventTranslator` saying what each message in it is. [Its README](packages/relay/README.md) says how to run it. |
-| `is_whatsapp_vocabulary` | `packages/vocabulary` | What the relay and the posting half agree on: the ids a post is addressed by, and `whatsAppPostEndpoint`, the values a conversation's posts pin. [Its README](packages/vocabulary/README.md). |
+| `is_whatsapp_business_vocabulary` | `packages/vocabulary` | What the relay and the posting half agree on: the ids a post is addressed by, and `whatsAppPostEndpoint`, the values a conversation's posts pin. [Its README](packages/vocabulary/README.md). |
 
 ## Terms
 

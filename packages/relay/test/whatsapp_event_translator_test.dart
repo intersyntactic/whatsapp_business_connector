@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart';
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart'
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
     show whatsAppPlatform;
 import 'package:test/test.dart';
 

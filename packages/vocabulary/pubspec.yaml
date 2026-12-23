@@ -1,10 +1,10 @@
-name: is_whatsapp_vocabulary
+name: is_whatsapp_business_vocabulary
 description: >
   What WhatsApp's Cloud API relay and its posting program must agree on:
   the ids a post is addressed by, and the pinned values of a conversation's
   post endpoint.
 version: 0.1.0
-repository: https://github.com/intersyntactic/whatsapp_connector
+repository: https://github.com/intersyntactic/whatsapp_business_connector
 publish_to: none
 resolution: workspace
 

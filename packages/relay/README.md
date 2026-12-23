@@ -39,7 +39,7 @@ Meta ──POST (X-Hub-Signature-256)──▶ RelayServer ──one entry per P
   group, and a one-to-one chat's to the sender's phone number, both from the
   business number the message came to: a `whatsapp` post endpoint pinning
   `phone_number_id`, `recipient_type` and `to`, built by
-  is_whatsapp_vocabulary. The posting program never supplies these, so it
+  is_whatsapp_business_vocabulary. The posting program never supplies these, so it
   can't aim a post at another conversation. A sender Meta gives no phone number for (one with a username)
   has no endpoint, so the flight director refuses a post there. Their user
   id is never used instead: Meta reads `to` as digits only, and

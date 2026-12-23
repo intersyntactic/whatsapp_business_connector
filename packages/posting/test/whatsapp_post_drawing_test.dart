@@ -5,8 +5,8 @@ import 'package:is_account_vocabulary/is_account_vocabulary.dart' show Account;
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart';
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
-import 'package:is_whatsapp_posting/is_whatsapp_posting.dart';
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart';
+import 'package:is_whatsapp_business_posting/is_whatsapp_business_posting.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
 final trajectory = TrajectoryId.parse('a' * 64)!;

@@ -1,10 +1,10 @@
 /// The ids Meta's webhooks carry, each read once at the wire into a type
 /// that only a valid value can be. A business number's id, a group's id and
-/// a phone number are is_whatsapp_vocabulary's, since a post is addressed by
+/// a phone number are is_whatsapp_business_vocabulary's, since a post is addressed by
 /// them too.
 library;
 
-export 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart'
+export 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
     show GroupId, PhoneNumberId, WhatsAppPhoneNumber;
 
 /// A message's id, `wamid.` and then Meta's base64: the same for a message

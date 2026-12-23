@@ -14,7 +14,7 @@ import 'package:is_web_request_vocabulary/is_web_request_vocabulary.dart'
         JsonKey,
         JsonPath,
         RefusingStatus;
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart'
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
     show WhatsAppPin, whatsAppPlatformName;
 
 /// The Graph API version every post names. Moving it means moving the web

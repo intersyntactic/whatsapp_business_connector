@@ -1,4 +1,4 @@
-# is_whatsapp_posting
+# is_whatsapp_business_posting
 
 How the agent's posts reach people in WhatsApp through Meta's Cloud API,
 drawn as data and never sent. Nothing here holds a Meta token or opens a
@@ -20,7 +20,7 @@ driver signs and sends it.
   The text is unescaped (JSON's own escaping is the wire's), at most 4096
   UTF-16 code units and never empty; a post is at most 10 messages. The
   pinned values come from the relay's vouched admission (see
-  is_whatsapp_vocabulary), never from this program, so it can't aim a post at
+  is_whatsapp_business_vocabulary), never from this program, so it can't aim a post at
   another conversation. A 2xx names the message at `messages[0].id`; a 400,
   401, 403, 404 or 429 means nothing was created. `whatsAppCloudShapeJson(
   linkPreviews: true)` is the variant with link previews on, for an agency
@@ -35,7 +35,7 @@ driver signs and sends it.
   footer always its own message, so every slot is a contiguous run of one of
   them, as the flight director checks. A long text is cut only between
   grapheme clusters, at the last whitespace past halfway when there is one.
-- The program `whatsapp-post-drawing` prints the candidate shape (`shape`)
+- The program `whatsapp-business-post-drawing` prints the candidate shape (`shape`)
   and draws one post by hand (`draw`, one JSON request on stdin).
 
 **Not built yet: the loop that reads grants from the logbook.** The flight
@@ -44,5 +44,5 @@ When it does, a program reads each grant, calls `drawWhatsAppPost`, and
 writes the answer back.
 
 It is part of
-[whatsapp_connector](https://github.com/intersyntactic/whatsapp_connector),
+[whatsapp_business_connector](https://github.com/intersyntactic/whatsapp_business_connector),
 not published.

@@ -1,7 +1,7 @@
-# is_whatsapp_vocabulary
+# is_whatsapp_business_vocabulary
 
-What WhatsApp's Cloud API relay (`is_whatsapp_relay`) and its posting program
-(`is_whatsapp_posting`) must agree on:
+What WhatsApp's Cloud API relay (`is_whatsapp_business_relay`) and its posting program
+(`is_whatsapp_business_posting`) must agree on:
 
 - the ids a post is addressed by, each read once into a type only a valid
   value can be: `PhoneNumberId`, `GroupId`, and `WhatsAppPhoneNumber`, which

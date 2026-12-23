@@ -2,8 +2,8 @@
 /// has a wire form, nothing reads the logbook for grants, so this prints what
 /// the drawing program will answer.
 ///
-///     whatsapp-post-drawing shape [--link-previews]
-///     whatsapp-post-drawing draw < request
+///     whatsapp-business-post-drawing shape [--link-previews]
+///     whatsapp-business-post-drawing draw < request
 ///
 /// `shape` prints the candidate post shape's JSON, link previews off unless
 /// asked for, as a rules file would hold it for sign-off.
@@ -29,11 +29,11 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show PostShape, decodePostContent, decodePostEndpoint;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
-import 'package:is_whatsapp_posting/is_whatsapp_posting.dart';
+import 'package:is_whatsapp_business_posting/is_whatsapp_business_posting.dart';
 
 const usage =
-    'usage: whatsapp-post-drawing shape [--link-previews]\n'
-    '       whatsapp-post-drawing draw < request';
+    'usage: whatsapp-business-post-drawing shape [--link-previews]\n'
+    '       whatsapp-business-post-drawing draw < request';
 
 // exitCode, not exit(): the VM then exits after stdout has flushed.
 Future<void> main(List<String> args) async =>
@@ -70,7 +70,7 @@ Future<int> _draw(
   try {
     raw = await input.transform(const Utf8Decoder()).join();
   } on FormatException {
-    err.writeln('whatsapp-post-drawing: stdin is not UTF-8');
+    err.writeln('whatsapp-business-post-drawing: stdin is not UTF-8');
     return 65;
   }
   try {
@@ -87,7 +87,7 @@ Future<int> _draw(
     return 0;
   } on FormatException catch (e) {
     // A JsonFieldException is one, naming the path to the fault.
-    err.writeln('whatsapp-post-drawing: stdin: ${e.message}');
+    err.writeln('whatsapp-business-post-drawing: stdin: ${e.message}');
     return 65;
   }
 }

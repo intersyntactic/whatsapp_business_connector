@@ -24,7 +24,7 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         withLineFeeds;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
-import 'package:is_whatsapp_vocabulary/is_whatsapp_vocabulary.dart'
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
     show whatsAppPlatform;
 
 /// The answer to the post granted at [post] in [trajectory]: [content]
