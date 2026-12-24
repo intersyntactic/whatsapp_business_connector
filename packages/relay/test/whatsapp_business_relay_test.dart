@@ -8,6 +8,7 @@ import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart' show Kind;
 import 'package:is_relay/is_relay.dart';
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';

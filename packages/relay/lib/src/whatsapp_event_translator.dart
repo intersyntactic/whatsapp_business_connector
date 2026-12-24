@@ -32,7 +32,13 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
 import 'package:is_node_vocabulary/is_node_vocabulary.dart' show ActorId;
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
-    show ToGroup, ToPerson, whatsAppPlatformName, whatsAppPostEndpoint;
+    show
+        GroupId,
+        PhoneNumberId,
+        ToGroup,
+        ToPerson,
+        whatsAppPlatformName,
+        whatsAppPostEndpoint;
 
 import 'whatsapp_delivery.dart';
 import 'whatsapp_delivery_check.dart' show whatsAppEventSource;

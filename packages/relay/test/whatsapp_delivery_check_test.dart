@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:is_relay/is_relay.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';

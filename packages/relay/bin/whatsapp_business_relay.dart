@@ -27,6 +27,7 @@ import 'dart:io';
 
 import 'package:is_relay/is_relay.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 
 Never _abort(String why) {
   stderr.writeln('abort: $why');

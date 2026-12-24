@@ -15,11 +15,11 @@ import 'dart:typed_data';
 import 'package:is_relay/is_relay.dart';
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart'
     show RelayedEventSource;
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 
 import 'meta_secrets.dart';
 import 'whatsapp_delivery.dart';
 import 'whatsapp_event_translator.dart';
-import 'whatsapp_ids.dart';
 
 /// The source Cloud API deliveries are recorded as: kind `whatsapp-event`.
 final whatsAppEventSource = RelayedEventSource.parse('whatsapp')!;

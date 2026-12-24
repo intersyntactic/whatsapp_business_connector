@@ -11,6 +11,7 @@ library;
 import 'dart:convert';
 
 import 'package:checked_json/checked_json.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 
 import 'whatsapp_ids.dart';
 

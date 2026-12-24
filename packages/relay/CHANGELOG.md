@@ -16,9 +16,10 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
   malformed in `from`) has no endpoint, so a post there is refused; a user
   id is never a recipient.
 - `PhoneNumberId`, `GroupId` and `WhatsAppPhoneNumber` are
-  is_whatsapp_vocabulary's, re-exported here, so the relay no longer depends
-  on the posting program. `InboundMessage.fromPhone` is new.
-- Addresses and actor ids spell the platform with is_whatsapp_vocabulary's
+  is_whatsapp_business_vocabulary's, and no longer exported from here:
+  import that package for them. The relay no longer depends on the posting
+  program. `InboundMessage.fromPhone` is new.
+- Addresses and actor ids spell the platform with is_whatsapp_business_vocabulary's
   `whatsAppPlatformName`; the wire is unchanged.
 
 ## 0.10.2
