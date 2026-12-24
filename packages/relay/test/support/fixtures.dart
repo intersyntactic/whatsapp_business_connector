@@ -91,3 +91,18 @@ Map<String, Object?> statusChange({
     ],
   },
 };
+
+/// [webhookBody] of one text, `a<x>b`, where `<x>` is written into the JSON
+/// as [written]: a character no JSON object may hold, plainly or escaped.
+List<int> bodyWithTextHolding(String written) => utf8.encode(
+  utf8
+      .decode(webhookBody([textMessageChange(text: 'a@@b')]))
+      .replaceFirst('@@', written),
+);
+
+/// Each way a text can hold a character no JSON object may hold.
+const charactersNoJsonObjectMayHold = {
+  'a noncharacter': '\uFFFF',
+  'an escaped noncharacter': r'\uffff',
+  'an escaped lone surrogate': r'\ud800',
+};

@@ -29,6 +29,12 @@ const mutants = <Mutant>[
     to: r"    HandshakeRefused() => 'whatsapp relay: handshake 403 ${req.uri.query}',",
   ),
   (
+    name: 'a noncharacter refuses the whole POST',
+    file: 'lib/src/whatsapp_delivery.dart',
+    from: 'JsonObject.decodeReplacingNonInterchangeCharacters(',
+    to: 'JsonObject.decode(',
+  ),
+  (
     name: 'header signature check deleted',
     file: 'lib/src/whatsapp_delivery_check.dart',
     from: "if (presented == null || !presented.startsWith('sha256=')) {",
