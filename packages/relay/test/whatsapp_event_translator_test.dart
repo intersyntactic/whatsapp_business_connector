@@ -34,13 +34,19 @@ void main() {
       translated(webhookBody([textMessageChange(id: 'wamid.A', text: 'hello')]))
           .single,
     );
-    expect(said.addressInExternalSystem.value, 'whatsapp:group:$groupId');
+    expect(
+      said.addressInExternalSystem.value,
+      'whatsapp-business:group:$groupId',
+    );
     expect(said.containingAddress, isNull);
-    expect(said.addressedTo?.value, 'whatsapp:number:$ourPhoneId');
+    expect(said.addressedTo?.value, 'whatsapp-business:number:$ourPhoneId');
     expect(said.conversationKind, ConversationKind.groupChat);
     expect(said.forTheAgent, WhetherForTheAgent.notKnown);
     expect(said.key.value, 'wamid.A');
-    expect(said.node.author.value, 'whatsapp:user:AU.1234567890123456789');
+    expect(
+      said.node.author.value,
+      'whatsapp-business:user:AU.1234567890123456789',
+    );
     expect(said.node.source.value, 'wamid.A');
     expect(said.node.text.text, 'hello');
     expect(said.node.quotes, isNull);
@@ -54,7 +60,7 @@ void main() {
     );
     expect(
       said.addressInExternalSystem.value,
-      'whatsapp:chat:$ourPhoneId:AU.1234567890123456789',
+      'whatsapp-business:chat:$ourPhoneId:AU.1234567890123456789',
     );
     expect(said.conversationKind, ConversationKind.oneToOne);
     expect(said.forTheAgent, WhetherForTheAgent.everyMessageHereIsForTheAgent);

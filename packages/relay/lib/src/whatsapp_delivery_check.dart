@@ -21,8 +21,9 @@ import 'meta_secrets.dart';
 import 'whatsapp_delivery.dart';
 import 'whatsapp_event_translator.dart';
 
-/// The source Cloud API deliveries are recorded as: kind `whatsapp-event`.
-final whatsAppEventSource = RelayedEventSource.parse('whatsapp')!;
+/// The source Cloud API deliveries are recorded as, the platform's own
+/// name: kind `whatsapp-business-event`.
+final whatsAppEventSource = RelayedEventSource.parse(whatsAppPlatformName)!;
 
 /// The path the number's `override_callback_uri` names.
 final whatsAppRelayPath = RelayPath.parse('/whatsapp/webhook')!;

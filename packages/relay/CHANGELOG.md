@@ -7,7 +7,7 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 ## 0.11.0
 
 - Each message now names where a post to its conversation goes: a
-  `PostEndpoint` of platform `whatsapp` (is_conversation_vocabulary 0.16),
+  `PostEndpoint` of platform `whatsapp-business` (is_conversation_vocabulary 0.16),
   pinning `phone_number_id` (the business number it came to),
   `recipient_type` and `to`: a group's id for a group, the sender's phone
   number, Meta's `from`, for a one-to-one chat. Every value comes from a
@@ -19,8 +19,13 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
   is_whatsapp_business_vocabulary's, and no longer exported from here:
   import that package for them. The relay no longer depends on the posting
   program. `InboundMessage.fromPhone` is new.
-- Addresses and actor ids spell the platform with is_whatsapp_business_vocabulary's
-  `whatsAppPlatformName`; the wire is unchanged.
+- The platform is named `whatsapp-business` on the wire, where it was
+  `whatsapp`: the entry kind is `whatsapp-business-event`, and addresses
+  and actor ids start `whatsapp-business:` (`whatsapp-business:group:…`,
+  `whatsapp-business:user:…`). The source, the addresses, the actor ids and
+  the endpoints all spell it with is_whatsapp_business_vocabulary's
+  `whatsAppPlatformName`. The logbook's sender table must let the relay's
+  user send `whatsapp-business-event`.
 
 ## 0.10.2
 

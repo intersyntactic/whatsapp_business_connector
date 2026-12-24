@@ -78,7 +78,7 @@ PostShape variant(
   void Function(Map<String, Object?> message) change, {
   Map<String, Object?> escapeTables = const {'none': <String, Object?>{}},
   Map<String, Object?> templates = const {},
-  String platform = 'whatsapp',
+  String platform = 'whatsapp-business',
 }) {
   final message = <String, Object?>{
     'messaging_product': {'literal': 'whatsapp'},

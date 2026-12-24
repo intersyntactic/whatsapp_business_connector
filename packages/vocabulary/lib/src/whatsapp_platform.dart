@@ -6,7 +6,7 @@ import 'package:is_conversation_vocabulary/post_endpoint.dart'
 
 /// The platform name the relay writes in each address and endpoint, and
 /// each WhatsApp post shape declares.
-const whatsAppPlatformName = 'whatsapp';
+const whatsAppPlatformName = 'whatsapp-business';
 
 /// [whatsAppPlatformName] as a [PlatformName].
 final whatsAppPlatform = PlatformName.parse(whatsAppPlatformName)!;

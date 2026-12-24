@@ -121,6 +121,7 @@ void main() {
     final (status, _) = await post(body);
     expect(status, 200);
     final (kind, entry) = logbook.entries.single;
+    expect(kind, Kind.read('whatsapp-business-event'));
     final delivery = switch (RelayedDelivery.read(
       ObjectId.of(Uint8List(1)),
       kind,

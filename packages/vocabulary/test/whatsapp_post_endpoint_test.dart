@@ -12,7 +12,7 @@ void main() {
   test(
     'the platform is named whatsapp, as the relay and the shapes write it',
     () {
-      expect(whatsAppPlatform.value, 'whatsapp');
+      expect(whatsAppPlatform.value, 'whatsapp-business');
     },
   );
 

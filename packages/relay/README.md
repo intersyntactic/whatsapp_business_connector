@@ -11,7 +11,7 @@ Meta ──POST (X-Hub-Signature-256)──▶ RelayServer ──one entry per P
 ```
 
 - **Meta's bytes are kept as sent.** One POST can carry several messages and
-  statuses. It is recorded as one `whatsapp-event` entry: the head lists a
+  statuses. It is recorded as one `whatsapp-business-event` entry: the head lists a
   translation per item, in order, and the body is the POST untouched, so the
   logbook can show what Meta sent.
 - **The signature proves the app, not the number.** One Meta app serves every
@@ -61,4 +61,4 @@ It listens on `127.0.0.1:8088` for a TLS proxy in front, which must time out
 header reads and log neither headers nor bodies. The callback is
 `https://<host>/whatsapp/webhook`, set as the phone number's
 `override_callback_uri`. The logbook's sender table must let the relay's user
-write `whatsapp-event`.
+write `whatsapp-business-event`.

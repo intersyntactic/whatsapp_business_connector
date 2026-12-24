@@ -49,7 +49,7 @@ final class ToGroup extends WhatsAppRecipient {
   final GroupId group;
 }
 
-/// Posts from [from] to [recipient]: platform `whatsapp`, pinning
+/// Posts from [from] to [recipient]: platform `whatsapp-business`, pinning
 /// `phone_number_id`, `recipient_type` and `to`. The relay builds it from a
 /// delivery whose signature it checked, so a drawing program never names
 /// where a post goes.
