@@ -16,7 +16,7 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         RefusedToDraw,
         WhyNotDrawn,
         drawFromShape,
-        withLineFeeds;
+        textSlotSources;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
 import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
@@ -28,9 +28,9 @@ import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.
 /// This program only cuts the text into pieces; [drawFromShape] fills each
 /// body from the shape's data (its literals, each pinned value from [to],
 /// which is the relay's and never this program's, the trajectory's id, and
-/// the piece in the text slot, escaped by the slot's table). It cuts the
-/// same sources the flight director checks a slot against, after each
-/// `\r\n` and lone `\r` becomes `\n`: when [shape] has a
+/// the piece in the text slot, escaped by the slot's table). It cuts
+/// [textSlotSources], the sources the flight director checks a slot
+/// against, after each `\r\n` and lone `\r` becomes `\n`: when [shape] has a
 /// [PostShape.footerJoin], the text, that join and the footer as one, so a
 /// short footed post is one message; otherwise the text and the footer
 /// separately, so the footer is messages of its own.
@@ -64,16 +64,8 @@ AnswerToPostGrant drawWhatsAppPost({
     return refuse(WhyNotDrawn.unknownShape);
   }
   final table = _escaper(slot.escape);
-  final text = withLineFeeds(content.text.value);
-  final sources = switch ((content.footer, shape.footerJoin)) {
-    (final footer?, final join?) => [
-      text + join.text + withLineFeeds(footer.value),
-    ],
-    (final footer?, null) => [text, withLineFeeds(footer.value)],
-    (null, _) => [text],
-  };
   final pieces = <String>[];
-  for (final source in sources) {
+  for (final source in textSlotSources(shape, content)) {
     final cut = _cut(source, slot.maxLength, table);
     if (cut == null) return refuse(WhyNotDrawn.tooLong);
     pieces.addAll(cut);

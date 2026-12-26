@@ -21,4 +21,4 @@ dependency_overrides:
   is_conversation_vocabulary:
     git:
       url: https://github.com/intersyntactic/conversation_vocabulary
-      ref: 497c6b8e69650f541a88d7585412c831f27f068d
+      ref: 3738ee1d3a595283c78394398e1667a050a06b38

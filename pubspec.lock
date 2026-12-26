@@ -181,8 +181,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: "497c6b8e69650f541a88d7585412c831f27f068d"
-      resolved-ref: "497c6b8e69650f541a88d7585412c831f27f068d"
+      ref: "3738ee1d3a595283c78394398e1667a050a06b38"
+      resolved-ref: "3738ee1d3a595283c78394398e1667a050a06b38"
       url: "https://github.com/intersyntactic/conversation_vocabulary"
     source: git
     version: "0.17.0"
