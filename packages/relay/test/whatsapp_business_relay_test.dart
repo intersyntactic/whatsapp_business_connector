@@ -142,10 +142,10 @@ void main() {
       final body = bodyWithTextHolding(written);
       final (status, _) = await post(body);
       expect(status, 200);
-      final (_, entry) = logbook.entries.single;
+      final (kind, entry) = logbook.entries.single;
       final delivery = switch (RelayedDelivery.read(
         ObjectId.of(Uint8List(1)),
-        Kind.read('whatsapp-event')!,
+        kind,
         entry,
       )) {
         EntryRead(:final value) => value,
