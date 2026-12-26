@@ -17,7 +17,7 @@
 ///                                    it. Required; a non-id aborts
 ///   LOGBOOK_SOCKET=/path             the logbook writer's socket, an
 ///                                    absolute path; its sender table must
-///                                    let this user send `whatsapp-event`
+///                                    let this user send `whatsapp-business-event`
 ///   PORT=8088                        optional; 8088 when unset
 ///   HOST=127.0.0.1                   optional; loopback, for a proxy on
 ///                                    this machine
@@ -27,6 +27,7 @@ import 'dart:io';
 
 import 'package:is_relay/is_relay.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 
 Never _abort(String why) {
   stderr.writeln('abort: $why');

@@ -8,6 +8,7 @@ import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart' show Kind;
 import 'package:is_relay/is_relay.dart';
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';
@@ -120,6 +121,7 @@ void main() {
     final (status, _) = await post(body);
     expect(status, 200);
     final (kind, entry) = logbook.entries.single;
+    expect(kind, Kind.read('whatsapp-business-event'));
     final delivery = switch (RelayedDelivery.read(
       ObjectId.of(Uint8List(1)),
       kind,
@@ -140,10 +142,10 @@ void main() {
       final body = bodyWithTextHolding(written);
       final (status, _) = await post(body);
       expect(status, 200);
-      final (_, entry) = logbook.entries.single;
+      final (kind, entry) = logbook.entries.single;
       final delivery = switch (RelayedDelivery.read(
         ObjectId.of(Uint8List(1)),
-        Kind.read('whatsapp-event')!,
+        kind,
         entry,
       )) {
         EntryRead(:final value) => value,

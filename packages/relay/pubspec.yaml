@@ -3,7 +3,7 @@ description: >
   WhatsApp's relay for Meta's Cloud API: the check of each webhook POST's
   X-Hub-Signature-256 and business number, the translator that says what
   each message in it is, and the whatsapp-business-relay program that runs them.
-version: 0.10.2
+version: 0.11.0
 repository: https://github.com/intersyntactic/whatsapp_business_connector
 publish_to: none
 resolution: workspace
@@ -17,10 +17,11 @@ executables:
 dependencies:
   checked_json: ^0.7.6
   crypto: ^3.0.6
-  is_conversation_vocabulary: ^0.14.0
+  is_conversation_vocabulary: ^0.17.0
   is_node_vocabulary: ^0.1.0
   is_relay: ^0.23.0
   is_relayed_event_vocabulary: ^0.12.0
+  is_whatsapp_business_vocabulary: ^0.1.0
 
 dev_dependencies:
   is_content_id: ^0.2.1

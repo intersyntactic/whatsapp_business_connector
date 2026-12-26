@@ -11,8 +11,13 @@
 /// unknown: the POST names only the quoted message, and the translator reads
 /// nothing but the POST.
 ///
-/// No post endpoint yet: WhatsApp's message body nests its text, and the
-/// posting half that draws it is still to be built.
+/// Each message names where a post to its conversation goes, an
+/// is_whatsapp_business_vocabulary endpoint from the business number it came to: a
+/// group's posts go to the group, a one-to-one chat's to the sender's phone
+/// number. A sender Meta gives no digits-only phone number for, as for one
+/// with a username, has no endpoint, so the flight director refuses a post
+/// there: their user id is never a recipient, since Meta reads `to` as
+/// digits and would send to the number the id's digits spell.
 library;
 
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
@@ -26,6 +31,14 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         UserSaid;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart' show ActorId;
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
+    show
+        GroupId,
+        PhoneNumberId,
+        ToGroup,
+        ToPerson,
+        whatsAppPlatformName,
+        whatsAppPostEndpoint;
 
 import 'whatsapp_delivery.dart';
 import 'whatsapp_delivery_check.dart' show whatsAppEventSource;
@@ -69,7 +82,7 @@ final class WhatsAppEventTranslator implements TranslatesRelayedEvents {
     final source = SourceMessageId.parse(m.id.value);
     final key = EventKey.parse(m.id.value);
     final addressedTo = businessNumberActor(number);
-    final (address, kind, forTheAgent) = switch (m.group) {
+    final (address, kind, forTheAgent, postEndpoint) = switch (m.group) {
       final group? => (
         groupAddress(group),
         ConversationKind.groupChat,
@@ -77,11 +90,16 @@ final class WhatsAppEventTranslator implements TranslatesRelayedEvents {
         // carries no mentions, so whether this one is for the agent can't
         // be read from it.
         WhetherForTheAgent.notKnown,
+        whatsAppPostEndpoint(number, ToGroup(group)),
       ),
       null => (
         chatAddress(number, from),
         ConversationKind.oneToOne,
         WhetherForTheAgent.everyMessageHereIsForTheAgent,
+        switch (m.fromPhone) {
+          final phone? => whatsAppPostEndpoint(number, ToPerson(phone)),
+          null => null,
+        },
       ),
     };
     // A text message whose ids don't parse is still a message: unreadable is
@@ -98,7 +116,7 @@ final class WhatsAppEventTranslator implements TranslatesRelayedEvents {
           addressInExternalSystem: address,
           containingAddress: null,
           addressedTo: addressedTo,
-          postEndpoint: null,
+          postEndpoint: postEndpoint,
           conversationKind: kind,
           forTheAgent: forTheAgent,
           // Meta's message webhook carries no flag for a bot sender.
@@ -129,20 +147,20 @@ final class WhatsAppEventTranslator implements TranslatesRelayedEvents {
 
 /// A person, by the business-scoped user id Meta names them by.
 ActorId? whatsAppActor(WhatsAppUserId user) =>
-    ActorId.parse('whatsapp:user:${user.value}');
+    ActorId.parse('$whatsAppPlatformName:user:${user.value}');
 
 /// The business number itself, as what a message was sent to.
 ActorId? businessNumberActor(PhoneNumberId number) =>
-    ActorId.parse('whatsapp:number:${number.value}');
+    ActorId.parse('$whatsAppPlatformName:number:${number.value}');
 
 /// A group, which is the same group whichever number is in it.
 AddressInExternalSystem? groupAddress(GroupId group) =>
-    AddressInExternalSystem.parse('whatsapp:group:${group.value}');
+    AddressInExternalSystem.parse('$whatsAppPlatformName:group:${group.value}');
 
 /// A one-to-one chat: one person and one business number.
 AddressInExternalSystem? chatAddress(
   PhoneNumberId number,
   WhatsAppUserId user,
 ) => AddressInExternalSystem.parse(
-  'whatsapp:chat:${number.value}:${user.value}',
+  '$whatsAppPlatformName:chat:${number.value}:${user.value}',
 );

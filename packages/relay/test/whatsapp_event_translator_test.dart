@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart';
 import 'package:is_relayed_event_vocabulary/is_relayed_event_vocabulary.dart';
 import 'package:is_whatsapp_business_relay/is_whatsapp_business_relay.dart';
+import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
+    show whatsAppPlatform;
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';
@@ -32,15 +34,19 @@ void main() {
       translated(webhookBody([textMessageChange(id: 'wamid.A', text: 'hello')]))
           .single,
     );
-    expect(said.addressInExternalSystem.value, 'whatsapp:group:$groupId');
+    expect(
+      said.addressInExternalSystem.value,
+      'whatsapp-business:group:$groupId',
+    );
     expect(said.containingAddress, isNull);
-    expect(said.addressedTo?.value, 'whatsapp:number:$ourPhoneId');
+    expect(said.addressedTo?.value, 'whatsapp-business:number:$ourPhoneId');
     expect(said.conversationKind, ConversationKind.groupChat);
     expect(said.forTheAgent, WhetherForTheAgent.notKnown);
-    // No posting half draws WhatsApp's nested message body yet.
-    expect(said.postEndpoint, isNull);
     expect(said.key.value, 'wamid.A');
-    expect(said.node.author.value, 'whatsapp:user:AU.1234567890123456789');
+    expect(
+      said.node.author.value,
+      'whatsapp-business:user:AU.1234567890123456789',
+    );
     expect(said.node.source.value, 'wamid.A');
     expect(said.node.text.text, 'hello');
     expect(said.node.quotes, isNull);
@@ -54,10 +60,65 @@ void main() {
     );
     expect(
       said.addressInExternalSystem.value,
-      'whatsapp:chat:$ourPhoneId:AU.1234567890123456789',
+      'whatsapp-business:chat:$ourPhoneId:AU.1234567890123456789',
     );
     expect(said.conversationKind, ConversationKind.oneToOne);
     expect(said.forTheAgent, WhetherForTheAgent.everyMessageHereIsForTheAgent);
+  });
+
+  group('where a post to the conversation goes', () {
+    PostEndpoint? endpointOf(Map<String, Object?> change) =>
+        saidOf(translated(webhookBody([change])).single).postEndpoint;
+
+    Map<String, String> pinsOf(PostEndpoint to) => {
+      for (final (name, value) in to.pins) name.value: value,
+    };
+
+    test('a group\'s posts go to the group, from the number it came to', () {
+      final to = endpointOf(textMessageChange(id: 'wamid.A'))!;
+      expect(to.platform, whatsAppPlatform);
+      expect(pinsOf(to), {
+        'phone_number_id': ourPhoneId,
+        'recipient_type': 'group',
+        'to': groupId,
+      });
+    });
+
+    test('a one-to-one chat\'s posts go to the sender\'s phone number', () {
+      final to = endpointOf(textMessageChange(id: 'wamid.A', inGroup: false))!;
+      expect(to.platform, whatsAppPlatform);
+      expect(pinsOf(to), {
+        'phone_number_id': ourPhoneId,
+        'recipient_type': 'individual',
+        'to': '61400000000',
+      });
+    });
+
+    test('a sender with no phone number has no endpoint, never their user '
+        'id', () {
+      expect(
+        endpointOf(
+          textMessageChange(id: 'wamid.A', inGroup: false, from: null),
+        ),
+        isNull,
+      );
+    });
+
+    for (final from in [
+      'AU.1234567890123456789',
+      '+61400000000',
+      '61 400 000 000',
+      'not a number',
+    ]) {
+      test('a `from` of "$from" gives no endpoint', () {
+        expect(
+          endpointOf(
+            textMessageChange(id: 'wamid.A', inGroup: false, from: from),
+          ),
+          isNull,
+        );
+      });
+    }
   });
 
   test('whether a person said it is not known', () {

@@ -4,6 +4,29 @@ From 0.10.0 this is is_whatsapp_business_relay, tagged
 `is_whatsapp_business_relay-vX.Y.Z` (annotated) on main and not published:
 infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 
+## 0.11.0
+
+- Each message now names where a post to its conversation goes: a
+  `PostEndpoint` of platform `whatsapp-business` (is_conversation_vocabulary 0.17),
+  pinning `phone_number_id` (the business number it came to),
+  `recipient_type` and `to`: a group's id for a group, the sender's phone
+  number, Meta's `from`, for a one-to-one chat. Every value comes from a
+  delivery whose signature was checked, never from the posting program. A
+  sender with no digits-only phone number (a username user, or anything
+  malformed in `from`) has no endpoint, so a post there is refused; a user
+  id is never a recipient.
+- `PhoneNumberId`, `GroupId` and `WhatsAppPhoneNumber` are
+  is_whatsapp_business_vocabulary's, and no longer exported from here:
+  import that package for them. The relay no longer depends on the posting
+  program. `InboundMessage.fromPhone` is new.
+- The platform is named `whatsapp-business` on the wire, where it was
+  `whatsapp`: the entry kind is `whatsapp-business-event`, and addresses
+  and actor ids start `whatsapp-business:` (`whatsapp-business:group:…`,
+  `whatsapp-business:user:…`). The source, the addresses, the actor ids and
+  the endpoints all spell it with is_whatsapp_business_vocabulary's
+  `whatsAppPlatformName`. The logbook's sender table must let the relay's
+  user send `whatsapp-business-event`.
+
 ## 0.10.2
 
 - A signed POST whose text holds a noncharacter (`\uFFFF`) or a lone
