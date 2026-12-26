@@ -153,6 +153,14 @@ void main() {
     expect(translated(webhookBody([])).single, isA<NothingToAdmit>());
   });
 
+  for (final MapEntry(key: name, value: written)
+      in charactersNoJsonObjectMayHold.entries) {
+    test('a text holding $name is said with U+FFFD in its place', () {
+      final said = saidOf(translated(bodyWithTextHolding(written)).single);
+      expect(said.node.text.text, 'a\uFFFDb');
+    });
+  }
+
   test('bytes that are no webhook body are one unreadable', () {
     expect(translated(utf8.encode('not json')).single, isA<Unreadable>());
   });

@@ -44,10 +44,14 @@ final class WhatsAppDelivery {
 
   /// [bytes] as a delivery; null unless they are a JSON object whose
   /// `object` is `whatsapp_business_account` and whose `entry` is a list.
+  /// A noncharacter or lone surrogate in a string reads as U+FFFD, so a
+  /// message that holds one is still recorded.
   static WhatsAppDelivery? parse(List<int> bytes) {
     final JsonObject root;
     try {
-      root = JsonObject.decode(utf8.decode(bytes));
+      root = JsonObject.decodeReplacingNonInterchangeCharacters(
+        utf8.decode(bytes),
+      );
     } on FormatException {
       return null;
     }

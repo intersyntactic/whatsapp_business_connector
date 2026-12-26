@@ -3,7 +3,7 @@ description: >
   WhatsApp's relay for Meta's Cloud API: the check of each webhook POST's
   X-Hub-Signature-256 and business number, the translator that says what
   each message in it is, and the whatsapp-business-relay program that runs them.
-version: 0.10.1
+version: 0.10.2
 repository: https://github.com/intersyntactic/whatsapp_business_connector
 publish_to: none
 resolution: workspace

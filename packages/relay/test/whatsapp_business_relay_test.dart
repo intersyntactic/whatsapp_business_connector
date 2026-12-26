@@ -133,6 +133,26 @@ void main() {
     expect(delivery.translation.translations.items, hasLength(3));
   });
 
+  for (final MapEntry(key: name, value: written)
+      in charactersNoJsonObjectMayHold.entries) {
+    test('records a signed POST whose text holds $name, its bytes '
+        'untouched', () async {
+      final body = bodyWithTextHolding(written);
+      final (status, _) = await post(body);
+      expect(status, 200);
+      final (_, entry) = logbook.entries.single;
+      final delivery = switch (RelayedDelivery.read(
+        ObjectId.of(Uint8List(1)),
+        Kind.read('whatsapp-event')!,
+        entry,
+      )) {
+        EntryRead(:final value) => value,
+        final other => fail('entry did not read: $other'),
+      };
+      expect(delivery.event.bytes, body);
+    });
+  }
+
   test('refuses an unsigned POST and records nothing', () async {
     final body = webhookBody([textMessageChange()]);
     final (status, _) = await post(body, signature: 'sha256=${'0' * 64}');

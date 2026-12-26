@@ -4,6 +4,15 @@ From 0.10.0 this is is_whatsapp_business_relay, tagged
 `is_whatsapp_business_relay-vX.Y.Z` (annotated) on main and not published:
 infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 
+## 0.10.2
+
+- A signed POST whose text holds a noncharacter (`\uFFFF`) or a lone
+  surrogate, written plainly or as a `\u` escape, is recorded, with U+FFFD
+  in that character's place in what the translator says. Before, the whole
+  POST was refused with 400, so that message and any Meta sent with it was
+  never recorded while Meta retried. The recorded bytes are still Meta's,
+  untouched; everything else checked_json refuses is still refused.
+
 ## 0.10.1
 
 - Each sign-up handshake (Meta's `GET`) writes one line to stderr, the
