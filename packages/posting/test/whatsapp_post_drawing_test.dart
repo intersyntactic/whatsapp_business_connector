@@ -118,6 +118,7 @@ void main() {
         'to',
       });
       expect(whatsAppCloudShape.maxRequestsPerPost, 10);
+      expect(whatsAppCloudShape.footerJoin?.text, '\n\n');
       expect(
         whatsAppCloudShape.address.filledIn(toPerson.pinned).toString(),
         contains('/v27.0/$ourPhoneId/messages'),
@@ -165,9 +166,27 @@ void main() {
       );
     });
 
-    test('puts the footer in a message of its own', () {
+    test('joins the footer to the text in one message, after a blank line', () {
       final bodies = granted(contentOf('the answer', footer: '— 1.2k tokens'));
+      expect(bodies.map(bodyText), ['the answer\n\n— 1.2k tokens']);
+    });
+
+    test('puts the footer in a message of its own under a shape with no '
+        'footer join', () {
+      final noJoin = PostShape.fromJson(
+        JsonValue.parse({...whatsAppCloudShapeJson()}..remove('footerJoin')),
+      );
+      final bodies = granted(
+        contentOf('the answer', footer: '— 1.2k tokens'),
+        shape: noJoin,
+      );
       expect(bodies.map(bodyText), ['the answer', '— 1.2k tokens']);
+    });
+
+    test('carries the footer into the next message when the text fills '
+        'one, the blank line dropped at the cut', () {
+      final bodies = granted(contentOf('a' * 4096, footer: 'f'));
+      expect(bodies.map(bodyText), ['a' * 4096, 'f']);
     });
 
     test('reads \\r\\n and a lone \\r as \\n', () {

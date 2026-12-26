@@ -7,18 +7,13 @@ import 'package:characters/characters.dart';
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show
         AnswerToPostGrant,
-        BodyNode,
         DrawnPost,
         EscapeTable,
-        ObjectNode,
         PostContent,
         PostEndpoint,
         PostShape,
         PostText,
         RefusedToDraw,
-        TemplateName,
-        TemplateNode,
-        TextNode,
         WhyNotDrawn,
         drawFromShape,
         withLineFeeds;
@@ -33,11 +28,12 @@ import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.
 /// This program only cuts the text into pieces; [drawFromShape] fills each
 /// body from the shape's data (its literals, each pinned value from [to],
 /// which is the relay's and never this program's, the trajectory's id, and
-/// the piece in the text slot, escaped by the slot's table). The text and
-/// the footer are cut separately, after each `\r\n` and lone `\r` becomes
-/// `\n`, so every slot is a contiguous run of one of them, as the flight
-/// director checks. The footer is always messages of its own: a slot
-/// joining it to the text would straddle the two, which the check refuses.
+/// the piece in the text slot, escaped by the slot's table). It cuts the
+/// same sources the flight director checks a slot against, after each
+/// `\r\n` and lone `\r` becomes `\n`: when [shape] has a
+/// [PostShape.footerJoin], the text, that join and the footer as one, so a
+/// short footed post is one message; otherwise the text and the footer
+/// separately, so the footer is messages of its own.
 ///
 /// A piece is at most the slot's `maxLength` UTF-16 code units, escaped. A
 /// long text is cut only between grapheme clusters, at the last whitespace
@@ -45,10 +41,9 @@ import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.
 /// the one thing cut inside a character, is cut between code points.
 /// Whitespace at a cut is dropped, and a piece left blank is not sent.
 ///
-/// [WhyNotDrawn.unknownShape] when [shape] isn't WhatsApp's, its body
-/// reaches other than exactly one text slot, or [drawFromShape] can't fill
-/// it (a list, a template that holds itself, or [to] not an endpoint the
-/// shape takes). [WhyNotDrawn.tooLong] when the post needs more messages
+/// [WhyNotDrawn.unknownShape] when [shape] isn't WhatsApp's, it has other
+/// than exactly one text slot, or [drawFromShape] can't fill it (a list, a
+/// template that holds itself, or [to] not an endpoint the shape takes). [WhyNotDrawn.tooLong] when the post needs more messages
 /// than [PostShape.maxRequestsPerPost], or one code point escapes longer
 /// than a message.
 AnswerToPostGrant drawWhatsAppPost({
@@ -61,17 +56,25 @@ AnswerToPostGrant drawWhatsAppPost({
   RefusedToDraw refuse(WhyNotDrawn why) =>
       RefusedToDraw(trajectory: trajectory, post: post, why: why);
 
-  final slot = switch (_textSlots(shape, TemplateNode(shape.body), {})) {
+  final slot = switch (shape.textSlots) {
     [final only] => only,
     _ => null,
   };
   if (shape.platform != whatsAppPlatform || slot == null) {
     return refuse(WhyNotDrawn.unknownShape);
   }
-  final table = _escaper(shape.escapeTables[slot.escape]!); // resolved by of
+  final table = _escaper(slot.escape);
+  final text = withLineFeeds(content.text.value);
+  final sources = switch ((content.footer, shape.footerJoin)) {
+    (final footer?, final join?) => [
+      text + join.text + withLineFeeds(footer.value),
+    ],
+    (final footer?, null) => [text, withLineFeeds(footer.value)],
+    (null, _) => [text],
+  };
   final pieces = <String>[];
-  for (final source in [content.text, ?content.footer]) {
-    final cut = _cut(withLineFeeds(source.value), slot.maxLength, table);
+  for (final source in sources) {
+    final cut = _cut(source, slot.maxLength, table);
     if (cut == null) return refuse(WhyNotDrawn.tooLong);
     pieces.addAll(cut);
   }
@@ -96,27 +99,6 @@ AnswerToPostGrant drawWhatsAppPost({
     post: post,
     bodies: bodies.nonNulls.toList(),
   )!;
-}
-
-/// The text slots [node] reaches through objects and templates, entering
-/// each template once, [inside] being the templates already entered. Every
-/// other node holds no slot this program fills: [drawFromShape] refuses a
-/// list or a template that holds itself, so neither is looked into here.
-List<TextNode> _textSlots(
-  PostShape shape,
-  BodyNode node,
-  Set<TemplateName> inside,
-) {
-  if (node case TextNode()) return [node];
-  if (node case ObjectNode(:final fields)) {
-    return [
-      for (final field in fields.values) ..._textSlots(shape, field, inside),
-    ];
-  }
-  if (node case TemplateNode(:final name) when !inside.contains(name)) {
-    return _textSlots(shape, shape.templates[name]!, {...inside, name});
-  }
-  return [];
 }
 
 /// An escape table's escaped length of each code point.

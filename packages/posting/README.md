@@ -6,7 +6,7 @@ connection: the flight director checks what is drawn, and the web request
 driver signs and sends it.
 
 - `whatsAppCloudShape` is WhatsApp's post shape (is_conversation_vocabulary
-  0.16's `PostShape`), the candidate for Nick to sign off into an agency's
+  0.17's `PostShape`), the candidate for Nick to sign off into an agency's
   rules. Every request is a POST to
   `https://graph.facebook.com/v27.0/<phone_number_id>/messages` with exactly
   this body:
@@ -31,9 +31,10 @@ driver signs and sends it.
   the text into pieces; each body is is_conversation_vocabulary's
   `drawFromShape` of one piece, from the shape the grant carries, so a
   variant signed off later draws the same: literals as they are, pins from
-  the endpoint, the one text slot escaped by its table. Text and footer are cut separately, the
-  footer always its own message, so every slot is a contiguous run of one of
-  them, as the flight director checks. A long text is cut only between
+  the endpoint, the one text slot escaped by its table. It cuts the sources
+  the flight director checks against: the text, the shape's footer join (a
+  blank line) and the footer as one, so a short footed post is one message;
+  under a shape with no footer join, the text and the footer separately. A long text is cut only between
   grapheme clusters, at the last whitespace past halfway when there is one.
 - The program `whatsapp-business-post-drawing` prints the candidate shape (`shape`)
   and draws one post by hand (`draw`, one JSON request on stdin).

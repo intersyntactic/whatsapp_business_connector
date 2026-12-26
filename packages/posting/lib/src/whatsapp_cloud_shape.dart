@@ -29,6 +29,9 @@ const whatsAppMaxText = 4096;
 /// The most messages one post becomes.
 const whatsAppMaxMessages = 10;
 
+/// What joins a post's text and its footer in one message: a blank line.
+const whatsAppFooterJoin = '\n\n';
+
 /// The shape's JSON, as a signed-off rules file holds it: a POST to
 /// `https://graph.facebook.com/v27.0/<phone_number_id>/messages` whose body
 /// is exactly
@@ -39,7 +42,8 @@ const whatsAppMaxMessages = 10;
 ///
 /// with the text unescaped (JSON's own escaping is the wire's), at most
 /// [whatsAppMaxText] code units and never empty, and link previews off. A
-/// 2xx names the message at `messages[0].id`.
+/// footed post's text and footer may share a body, joined by
+/// [whatsAppFooterJoin]. A 2xx names the message at `messages[0].id`.
 Map<String, Object?> whatsAppCloudShapeJson({bool linkPreviews = false}) => {
   'platform': whatsAppPlatformName,
   'address': {
@@ -76,6 +80,7 @@ Map<String, Object?> whatsAppCloudShapeJson({bool linkPreviews = false}) => {
   'body': 'message',
   'maxRequestsPerPost': whatsAppMaxMessages,
   'response': _readingRule.toJson(),
+  'footerJoin': whatsAppFooterJoin,
 };
 
 /// The candidate shape, link previews off.

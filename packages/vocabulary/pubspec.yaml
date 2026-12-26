@@ -12,7 +12,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  is_conversation_vocabulary: ^0.16.0
+  is_conversation_vocabulary: ^0.17.0
 
 dev_dependencies:
   lints: ^6.1.0

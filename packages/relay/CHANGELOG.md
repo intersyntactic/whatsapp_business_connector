@@ -7,7 +7,7 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 ## 0.11.0
 
 - Each message now names where a post to its conversation goes: a
-  `PostEndpoint` of platform `whatsapp-business` (is_conversation_vocabulary 0.16),
+  `PostEndpoint` of platform `whatsapp-business` (is_conversation_vocabulary 0.17),
   pinning `phone_number_id` (the business number it came to),
   `recipient_type` and `to`: a group's id for a group, the sender's phone
   number, Meta's `from`, for a one-to-one chat. Every value comes from a
