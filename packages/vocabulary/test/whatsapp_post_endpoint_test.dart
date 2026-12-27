@@ -41,11 +41,17 @@ void main() {
       '+61400000000',
       '61 400 000 000',
       '0400000000',
-      '1234567',
+      '123456',
       '1234567890123456',
     ]) {
       test('"$s" is refused', () {
         expect(WhatsAppPhoneNumber.parse(s), isNull);
+      });
+    }
+
+    for (final s in ['6834000', '61400000000', '123456789012345']) {
+      test('"$s", 7 to 15 digits, is a phone number', () {
+        expect(WhatsAppPhoneNumber.parse(s)?.value, s);
       });
     }
   });

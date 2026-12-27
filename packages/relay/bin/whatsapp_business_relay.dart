@@ -18,11 +18,11 @@
 ///   LOGBOOK_SOCKET=/path             the logbook writer's socket, an
 ///                                    absolute path; its sender table must
 ///                                    let this user send `whatsapp-business-event`
-///   RAW_DELIVERIES_ROOT=/path        the folder the bytes of each delivery
-///                                    are kept in for 30 days; it must
-///                                    exist, be this user's and open to no
-///                                    one else (0700), outside the logbook
-///                                    and its backups. Required
+///   RAW_DELIVERIES_ROOT=/path        an absolute path to a folder used for
+///                                    nothing else, where each delivery's
+///                                    bytes are kept 30 days; this user's,
+///                                    open to no one else (0700), outside
+///                                    the logbook and its backups. Required
 ///   PORT=8088                        optional; 8088 when unset
 ///   HOST=127.0.0.1                   optional; loopback, for a proxy on
 ///                                    this machine
@@ -68,13 +68,12 @@ Future<void> main() async {
       LogbookSocket.parse(env['LOGBOOK_SOCKET'] ?? '') ??
       _abort('LOGBOOK_SOCKET is not an absolute path');
 
-  final rawDeliveries =
-      RawDeliveriesInDayFolders.open(
-        Directory(env['RAW_DELIVERIES_ROOT'] ?? ''),
-      ) ??
-      _abort(
-        'RAW_DELIVERIES_ROOT is not an existing folder open only to this user',
-      );
+  final rawDeliveries = switch (RawDeliveriesInDayFolders.openFromEnvironment(
+    env,
+  )) {
+    Opened(:final store) => store,
+    RootRefused(:final reason) => _abort(reason.why),
+  };
 
   final rawPort = env['PORT'] ?? '';
   final port = rawPort.isEmpty ? 8088 : int.tryParse(rawPort);

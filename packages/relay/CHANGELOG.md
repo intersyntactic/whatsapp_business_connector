@@ -33,8 +33,10 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
   admit, writes none. A redelivered POST writes the very same entries.
 - The POST's bytes go to a raw store instead, kept 30 days:
   `whatsAppRelayServer` takes `rawDeliveries`, and the program opens
-  `RawDeliveriesInDayFolders` at the new, required `RAW_DELIVERIES_ROOT`,
-  a folder only the relay's user may open (0700), outside the logbook and
+  `RawDeliveriesInDayFolders.openFromEnvironment` at the new, required
+  `RAW_DELIVERIES_ROOT`: an absolute path to a folder used for nothing else
+  (one holding anything but day folders is refused), only the relay's user
+  may open (0700), outside the logbook and
   its backups. A copy that can't be kept is logged and never refuses the
   POST.
 - `whatsAppEventSource` is `RelayedEventSource.of(whatsAppPlatform)`. Tests

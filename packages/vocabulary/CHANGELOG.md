@@ -1,6 +1,6 @@
 ## 0.1.0
 
-- `PhoneNumberId`, `GroupId` and `WhatsAppPhoneNumber`, moved here from
+- `PhoneNumberId`, `GroupId` and `WhatsAppPhoneNumber` (7 to 15 digits), moved here from
   is_whatsapp_business_posting so the relay no longer depends on the posting program.
 - `WhatsAppPin`, the names a WhatsApp Cloud post endpoint pins, and
   `whatsAppPostEndpoint`, the endpoint the relay records for a conversation.

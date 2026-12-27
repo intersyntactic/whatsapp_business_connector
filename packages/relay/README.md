@@ -58,7 +58,7 @@ Meta ──POST (X-Hub-Signature-256)──▶ RelayServer ──one entry per m
 CREDENTIALS_DIRECTORY=<holds meta-app-secret and whatsapp-verify-token> \
 WHATSAPP_PHONE_NUMBER_ID=<from GET /<WABA id>/phone_numbers> \
 LOGBOOK_SOCKET=<the logbook writer's socket, an absolute path> \
-RAW_DELIVERIES_ROOT=<a folder this user owns, mode 0700, outside the logbook and its backups> \
+RAW_DELIVERIES_ROOT=<an absolute path to a folder used for nothing else, this user's, mode 0700, outside the logbook and its backups> \
   dart run is_whatsapp_business_relay:whatsapp-business-relay
 ```
 
