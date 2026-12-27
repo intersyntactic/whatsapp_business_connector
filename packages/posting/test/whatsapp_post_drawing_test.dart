@@ -63,6 +63,12 @@ List<JsonObject> granted(
   return answer.bodies;
 }
 
+/// [shape]'s delivery as web requests, failing the test if it isn't.
+PostAsWebRequests webRequestsOf(PostShape shape) => switch (shape.delivery) {
+  final PostAsWebRequests web => web,
+  final other => fail('not web requests: $other'),
+};
+
 String bodyText(JsonObject body) =>
     body.valueAtKeyFromData('text')!.asObject().string('body');
 
@@ -88,7 +94,12 @@ PostShape variant(
     'text': {
       'object': {
         'body': {
-          'text': {'escape': 'none', 'maxLength': 4096, 'nonEmpty': true},
+          'text': {
+            'escape': 'none',
+            'maxLength': 4096,
+            'nonEmpty': true,
+            'source': 'post',
+          },
         },
         'preview_url': {'literal': false},
       },
@@ -119,10 +130,11 @@ void main() {
       });
       expect(whatsAppCloudShape.maxRequestsPerPost, 10);
       expect(whatsAppCloudShape.footerJoin?.text, '\n\n');
-      expect(
-        whatsAppCloudShape.address.filledIn(toPerson.pinned).toString(),
-        contains('/v27.0/$ourPhoneId/messages'),
-      );
+      expect(whatsAppCloudShape.driver.name, 'web-driver');
+      final address = webRequestsOf(whatsAppCloudShape).address
+          .filledIn(toPerson.pinned);
+      expect(address?.origin.toString(), 'https://graph.facebook.com');
+      expect(address?.path.toString(), '/v27.0/$ourPhoneId/messages');
     });
 
     test('takes both endpoints the relay records', () {
@@ -131,7 +143,7 @@ void main() {
     });
 
     test('refuses only the 4xx Meta answers having created nothing', () {
-      expect(whatsAppCloudShape.response.toJson().toJson(), {
+      expect(webRequestsOf(whatsAppCloudShape).response.toJson().toJson(), {
         'refusingStatuses': [400, 401, 403, 404, 429],
         'createdAt': ['messages', 0, 'id'],
       });
@@ -246,7 +258,12 @@ void main() {
           m['text'] = {
             'object': {
               'body': {
-                'text': {'escape': 'amp', 'maxLength': 12, 'nonEmpty': true},
+                'text': {
+                  'escape': 'amp',
+                  'maxLength': 12,
+                  'nonEmpty': true,
+                  'source': 'post',
+                },
               },
             },
           };
@@ -278,6 +295,17 @@ void main() {
   });
 
   group('a refusal to draw', () {
+    test('for a shape whose posts are not web requests', () {
+      final json = {...whatsAppCloudShapeJson()}
+        ..remove('webRequests')
+        ..['toConversation'] = {'pinned': 'conversation'};
+      final shape = PostShape.fromJson(JsonValue.parse(json));
+      expect(
+        refusal(draw(contentOf('hi'), shape: shape)),
+        WhyNotDrawn.unknownShape,
+      );
+    });
+
     test('when the post needs more than ten messages', () {
       expect(
         refusal(draw(contentOf('a' * (4096 * 10 + 1)))),
@@ -297,7 +325,12 @@ void main() {
         (m) => m['text'] = {
           'object': {
             'body': {
-              'text': {'escape': 'long', 'maxLength': 3, 'nonEmpty': true},
+              'text': {
+                'escape': 'long',
+                'maxLength': 3,
+                'nonEmpty': true,
+                'source': 'post',
+              },
             },
           },
         },
@@ -341,7 +374,12 @@ void main() {
     test('for a shape with two text slots', () {
       final shape = variant(
         (m) => m['caption'] = {
-          'text': {'escape': 'none', 'maxLength': 10, 'nonEmpty': true},
+          'text': {
+            'escape': 'none',
+            'maxLength': 10,
+            'nonEmpty': true,
+            'source': 'post',
+          },
         },
       );
       expect(

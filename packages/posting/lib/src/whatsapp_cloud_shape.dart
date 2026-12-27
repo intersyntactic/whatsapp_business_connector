@@ -29,6 +29,10 @@ const whatsAppMaxText = 4096;
 /// The most messages one post becomes.
 const whatsAppMaxMessages = 10;
 
+/// The driver that sends a WhatsApp Cloud post: the web request driver,
+/// which makes each body one HTTPS POST to Meta.
+const whatsAppPostDriver = 'web-driver';
+
 /// What joins a post's text and its footer in one message: a blank line.
 const whatsAppFooterJoin = '\n\n';
 
@@ -46,14 +50,7 @@ const whatsAppFooterJoin = '\n\n';
 /// [whatsAppFooterJoin]. A 2xx names the message at `messages[0].id`.
 Map<String, Object?> whatsAppCloudShapeJson({bool linkPreviews = false}) => {
   'platform': whatsAppPlatformName,
-  'address': {
-    'base': {'literal': 'https://graph.facebook.com/'},
-    'segments': [
-      {'literal': graphVersion},
-      {'pinned': WhatsAppPin.phoneNumberId.wire},
-      {'literal': 'messages'},
-    ],
-  },
+  'driver': whatsAppPostDriver,
   'escapeTables': {'none': <String, Object?>{}},
   'templates': {
     'message': {
@@ -69,6 +66,7 @@ Map<String, Object?> whatsAppCloudShapeJson({bool linkPreviews = false}) => {
                 'escape': 'none',
                 'maxLength': whatsAppMaxText,
                 'nonEmpty': true,
+                'source': 'post',
               },
             },
             'preview_url': {'literal': linkPreviews},
@@ -79,7 +77,17 @@ Map<String, Object?> whatsAppCloudShapeJson({bool linkPreviews = false}) => {
   },
   'body': 'message',
   'maxRequestsPerPost': whatsAppMaxMessages,
-  'response': _readingRule.toJson(),
+  'webRequests': {
+    'address': {
+      'base': {'literal': 'https://graph.facebook.com/'},
+      'segments': [
+        {'literal': graphVersion},
+        {'pinned': WhatsAppPin.phoneNumberId.wire},
+        {'literal': 'messages'},
+      ],
+    },
+    'response': _readingRule.toJson(),
+  },
   'footerJoin': whatsAppFooterJoin,
 };
 

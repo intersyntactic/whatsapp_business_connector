@@ -10,10 +10,12 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         DrawnPost,
         EscapeTable,
         PostContent,
+        PostAsWebRequests,
         PostEndpoint,
         PostShape,
         PostText,
         RefusedToDraw,
+        TextSource,
         WhyNotDrawn,
         drawFromShape,
         textSlotSources;
@@ -41,8 +43,9 @@ import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.
 /// the one thing cut inside a character, is cut between code points.
 /// Whitespace at a cut is dropped, and a piece left blank is not sent.
 ///
-/// [WhyNotDrawn.unknownShape] when [shape] isn't WhatsApp's, it has other
-/// than exactly one text slot, or [drawFromShape] can't fill it (a list, a
+/// [WhyNotDrawn.unknownShape] when [shape] isn't WhatsApp's, its posts don't
+/// go as web requests, it has other than exactly one text slot, it cuts no
+/// slot from a post's text, or [drawFromShape] can't fill it (a list, a
 /// template that holds itself, or [to] not an endpoint the shape takes). [WhyNotDrawn.tooLong] when the post needs more messages
 /// than [PostShape.maxRequestsPerPost], or one code point escapes longer
 /// than a message.
@@ -60,12 +63,16 @@ AnswerToPostGrant drawWhatsAppPost({
     [final only] => only,
     _ => null,
   };
-  if (shape.platform != whatsAppPlatform || slot == null) {
+  final sources = textSlotSources(shape, content, TextSource.post);
+  if (shape.platform != whatsAppPlatform ||
+      shape.delivery is! PostAsWebRequests ||
+      slot == null ||
+      sources == null) {
     return refuse(WhyNotDrawn.unknownShape);
   }
   final table = _escaper(slot.escape);
   final pieces = <String>[];
-  for (final source in textSlotSources(shape, content)) {
+  for (final source in sources) {
     final cut = _cut(source, slot.maxLength, table);
     if (cut == null) return refuse(WhyNotDrawn.tooLong);
     pieces.addAll(cut);

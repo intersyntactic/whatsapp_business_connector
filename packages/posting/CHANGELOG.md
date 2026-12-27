@@ -11,12 +11,17 @@ main and not published.
   empty; `preview_url` is the literal `false` (`true` in the link-previews
   variant); `recipient_type` and `to` are pinned; at most 10 messages a post;
   `messages[0].id` read as the message, with a 400, 401, 403, 404 or 429 as
-  nothing created; `footerJoin` a blank line (`whatsAppFooterJoin`).
+  nothing created; `footerJoin` a blank line (`whatsAppFooterJoin`). Its
+  `driver` is `web-driver` (`whatsAppPostDriver`), the web request driver
+  both agencies' sender tables name; its address, on the fixed base
+  `https://graph.facebook.com/`, and its response rule sit under
+  `webRequests`; its one text slot has `source` `post`.
 - `drawWhatsAppPost`: a granted post drawn into a `DrawnPost`, generically
   from the shape the grant carries, or a `RefusedToDraw` (`too-long`,
   `unknown-shape`). This program only cuts the text into pieces; each body
   is is_conversation_vocabulary's `drawFromShape` of one piece, so no
-  `switch` over the shape's body nodes is ours to keep up, and the slot's
+  `switch` over the shape's body nodes is ours to keep up. It refuses a
+  shape whose posts aren't web requests, and the slot's
   table and length come from `PostShape.textSlots`. Under a shape with a
   footer join, the text, the join and the footer are cut as one, so a short
   footed post is one message; otherwise the footer is messages of its own.
