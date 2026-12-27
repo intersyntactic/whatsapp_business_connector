@@ -17,11 +17,28 @@ List<Translation> translated(List<int> body) => translator
     .translate(
       RelayedEvent(
         source: whatsAppEventSource,
-        receivedAt: DateTime.utc(2026, 12, 18),
         bytes: Uint8List.fromList(body),
       ),
     )
     .items;
+
+/// What a fresh translator makes of [body].
+Translations translationsOf(List<int> body) =>
+    // ignore: prefer_const_constructors, a translator of its own each time.
+    WhatsAppEventTranslator().translate(
+      RelayedEvent(
+        source: whatsAppEventSource,
+        bytes: Uint8List.fromList(body),
+      ),
+    );
+
+/// One of each change a POST can hold that the translator says something of.
+List<int> everyKindOfChange() => webhookBody([
+  textMessageChange(id: 'wamid.A', text: 'in a group'),
+  textMessageChange(id: 'wamid.B', inGroup: false),
+  textMessageChange(id: 'wamid.C', replyTo: 'wamid.A'),
+  statusChange(),
+]);
 
 MessageSaid saidOf(Translation t) => switch (t) {
   Translated(event: final MessageSaid said) => said,
@@ -221,6 +238,40 @@ void main() {
       expect(said.node.text.text, 'a\uFFFDb');
     });
   }
+
+  group('an event\'s address and key come from its delivery alone', () {
+    test('the same delivery, translated twice, names the same ones', () {
+      final body = everyKindOfChange();
+      expect(
+        compareEventIdentities(translationsOf(body), translationsOf(body)),
+        isEmpty,
+      );
+    });
+
+    test('a message names the same ones alone, batched with others, and '
+        'after a status', () {
+      final a = textMessageChange(id: 'wamid.A', text: 'hello');
+      EventIdentity? identityOfA(List<Map<String, Object?>> changes) =>
+          translationsOf(webhookBody(changes)).items
+              .map(eventIdentityOf)
+              .firstWhere((i) => i?.key.value == 'wamid.A');
+      final alone = identityOfA([a]);
+      expect(alone, isNotNull);
+      expect(identityOfA([textMessageChange(id: 'wamid.B'), a]), alone);
+      expect(identityOfA([statusChange(), a]), alone);
+    });
+
+    test('names only WhatsApp Business addresses and actors', () {
+      final events = [
+        for (final item in translationsOf(everyKindOfChange()).items)
+          if (item case Translated(:final event)) event,
+      ];
+      expect(events, hasLength(3));
+      for (final event in events) {
+        expect(event.namesOnly(whatsAppPlatform), isTrue, reason: '$event');
+      }
+    });
+  });
 
   test('bytes that are no webhook body are one unreadable', () {
     expect(translated(utf8.encode('not json')).single, isA<Unreadable>());

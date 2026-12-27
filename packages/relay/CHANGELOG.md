@@ -26,6 +26,21 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
   the endpoints all spell it with is_whatsapp_business_vocabulary's
   `whatsAppPlatformName`. The logbook's sender table must let the relay's
   user send `whatsapp-business-event`.
+- On is_relay 0.25.0 and is_relayed_event_vocabulary 0.13.0 (r5): a POST
+  is recorded as one `whatsapp-business-event` entry per message, holding
+  the translated event and the sha256 of the POST, with no head, no time
+  received and no copy of the POST. A status, or a POST with nothing to
+  admit, writes none. A redelivered POST writes the very same entries.
+- The POST's bytes go to a raw store instead, kept 30 days:
+  `whatsAppRelayServer` takes `rawDeliveries`, and the program opens
+  `RawDeliveriesInDayFolders` at the new, required `RAW_DELIVERIES_ROOT`,
+  a folder only the relay's user may open (0700), outside the logbook and
+  its backups. A copy that can't be kept is logged and never refuses the
+  POST.
+- `whatsAppEventSource` is `RelayedEventSource.of(whatsAppPlatform)`. Tests
+  check, with the vocabulary's `compareEventIdentities`, that a message's
+  address and key are the same however it arrives: translated twice, alone,
+  batched with others, or after a status.
 
 ## 0.10.2
 

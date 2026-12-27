@@ -127,7 +127,7 @@ void main() {
       };
     }
 
-    test('signed by Meta, for our number, is recorded whole', () {
+    test('signed by Meta, for our number, is recorded', () {
       expect(decide(webhookBody([textMessageChange()])), 'record');
       expect(alarms, isEmpty);
     });

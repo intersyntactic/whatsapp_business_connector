@@ -59,22 +59,40 @@ final class _Logbook {
   }
 }
 
+/// A raw-delivery store that holds each delivery it is given.
+final class _KeptRawDeliveries implements KeepsRawDeliveries {
+  final kept = <RelayedEvent>[];
+
+  @override
+  Future<void> keep(RelayedEvent event) async => kept.add(event);
+}
+
+/// [entry] read back as the relay's translation, under the [kind] it wrote.
+RelayedTranslation translationOf(Kind kind, Uint8List entry) =>
+    switch (RelayedTranslation.read(ObjectId.of(entry), kind, entry)) {
+      EntryRead(:final value) => value,
+      final other => fail('entry did not read: $other'),
+    };
+
 void main() {
   final token = WebhookVerifyToken.parse('the-verify-token')!;
   late _Logbook logbook;
   late HttpServer server;
   late Uri webhook;
   late List<String> logged;
+  late _KeptRawDeliveries raw;
 
   setUp(() async {
     logbook = await _Logbook.start();
     logged = [];
+    raw = _KeptRawDeliveries();
     final relay = whatsAppRelayServer(
       check: WhatsAppDeliveryCheck(
         secret: MetaAppSecret.parse(testSecret)!,
         phoneNumberId: PhoneNumberId.parse(ourPhoneId)!,
         log: logged.add,
       ),
+      rawDeliveries: raw,
       logbook: logbook.socket,
       log: logged.add,
     );
@@ -111,8 +129,8 @@ void main() {
     signature: signature ?? metaSignature(body),
   );
 
-  test('records a signed POST once, Meta\'s bytes untouched, one translation '
-      'per item', () async {
+  test('records one entry per message in a signed POST, each naming '
+      'Meta\'s bytes, which the raw store keeps untouched', () async {
     final body = webhookBody([
       textMessageChange(id: 'wamid.A', text: 'first'),
       statusChange(),
@@ -120,40 +138,50 @@ void main() {
     ]);
     final (status, _) = await post(body);
     expect(status, 200);
-    final (kind, entry) = logbook.entries.single;
-    expect(kind, Kind.read('whatsapp-business-event'));
-    final delivery = switch (RelayedDelivery.read(
-      ObjectId.of(Uint8List(1)),
-      kind,
-      entry,
-    )) {
-      EntryRead(:final value) => value,
-      final other => fail('entry did not read: $other'),
-    };
-    expect(delivery.event.source, whatsAppEventSource);
-    expect(delivery.event.bytes, body);
-    expect(delivery.translation.translations.items, hasLength(3));
+    final kept = raw.kept.single;
+    expect(kept.bytes, body);
+    expect(kept.source, whatsAppEventSource);
+    final translations = [
+      for (final (kind, entry) in logbook.entries) translationOf(kind, entry),
+    ];
+    expect(logbook.entries.map((e) => e.$1).toSet(), {
+      Kind.read('whatsapp-business-event'),
+    });
+    expect(translations.map((t) => t.event.key.value), ['wamid.A', 'wamid.B']);
+    for (final t in translations) {
+      expect(t.relayedEventBytesSha256, kept.bytesSha256);
+    }
   });
 
   for (final MapEntry(key: name, value: written)
       in charactersNoJsonObjectMayHold.entries) {
     test('records a signed POST whose text holds $name, its bytes '
-        'untouched', () async {
+        'kept untouched', () async {
       final body = bodyWithTextHolding(written);
       final (status, _) = await post(body);
       expect(status, 200);
       final (kind, entry) = logbook.entries.single;
-      final delivery = switch (RelayedDelivery.read(
-        ObjectId.of(Uint8List(1)),
-        kind,
-        entry,
-      )) {
-        EntryRead(:final value) => value,
-        final other => fail('entry did not read: $other'),
-      };
-      expect(delivery.event.bytes, body);
+      translationOf(kind, entry);
+      expect(raw.kept.single.bytes, body);
     });
   }
+
+  test('a POST Meta sends again writes the very same entries, so the '
+      'logbook holds it once', () async {
+    final body = webhookBody([
+      textMessageChange(id: 'wamid.A', text: 'first'),
+      textMessageChange(id: 'wamid.B', inGroup: false),
+    ]);
+    expect((await post(body)).$1, 200);
+    final first = [...logbook.entries];
+    logbook.entries.clear();
+    expect((await post(body)).$1, 200);
+    expect(first, hasLength(2));
+    expect(
+      [for (final (kind, entry) in logbook.entries) (kind, utf8.decode(entry))],
+      [for (final (kind, entry) in first) (kind, utf8.decode(entry))],
+    );
+  });
 
   test('refuses an unsigned POST and records nothing', () async {
     final body = webhookBody([textMessageChange()]);

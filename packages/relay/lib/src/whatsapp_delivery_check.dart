@@ -3,9 +3,9 @@
 /// And the sign-up handshake, Meta's `GET`, which the relay program answers
 /// before a request reaches the [RelayServer], since it takes only `POST`.
 ///
-/// There is no replay cache. Every authentic POST is recorded whole, and the
-/// docking station decides each message once by its event key, Meta's own
-/// message id.
+/// There is no replay cache. An authentic POST sent again writes the same
+/// entries, and the docking station decides each message once by its
+/// address and its event key, Meta's own message id.
 library;
 
 import 'dart:async';
@@ -23,7 +23,7 @@ import 'whatsapp_event_translator.dart';
 
 /// The source Cloud API deliveries are recorded as, the platform's own
 /// name: kind `whatsapp-business-event`.
-final whatsAppEventSource = RelayedEventSource.parse(whatsAppPlatformName)!;
+final whatsAppEventSource = RelayedEventSource.of(whatsAppPlatform);
 
 /// The path the number's `override_callback_uri` names.
 final whatsAppRelayPath = RelayPath.parse('/whatsapp/webhook')!;
@@ -41,12 +41,14 @@ const whatsAppMaxBodyBytes = 4 * 1024 * 1024;
 /// both build it here, so neither can leave a setting out.
 RelayServer<MetaSignature> whatsAppRelayServer({
   required WhatsAppDeliveryCheck check,
+  required KeepsRawDeliveries rawDeliveries,
   required LogbookSocket logbook,
   DateTime Function() now = DateTime.now,
   void Function(String line) log = writeLineToStderr,
 }) => RelayServer(
   check: check,
   translator: const WhatsAppEventTranslator(),
+  rawDeliveries: rawDeliveries,
   logbook: logbook,
   path: whatsAppRelayPath,
   budget: whatsAppRelayBudget,

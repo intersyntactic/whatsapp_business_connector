@@ -5,7 +5,7 @@
 ///
 /// One POST can carry several entries, each several changes, each several
 /// messages or statuses. A part this can't read is left out and the rest
-/// is kept; the POST is recorded whole either way.
+/// is kept; the POST's bytes go to the raw store whole either way.
 library;
 
 import 'dart:convert';
