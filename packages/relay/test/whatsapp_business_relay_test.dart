@@ -183,6 +183,24 @@ void main() {
     );
   });
 
+  test('a message it can\'t read is logged loudly, naming the kept POST, and '
+      'the others in the POST are recorded', () async {
+    final body = webhookBody([
+      textMessageChange(id: 'wamid.A', group: 'not a group'),
+      textMessageChange(id: 'wamid.B'),
+    ]);
+    expect((await post(body)).$1, 200);
+    final (kind, entry) = logbook.entries.single;
+    expect(translationOf(kind, entry).event.key.value, 'wamid.B');
+    expect(
+      logged,
+      contains(
+        'whatsapp-business relay: UNREADABLE 1 of 2 in '
+        '${raw.kept.single.bytesSha256.hex}',
+      ),
+    );
+  });
+
   test('refuses an unsigned POST and records nothing', () async {
     final body = webhookBody([textMessageChange()]);
     final (status, _) = await post(body, signature: 'sha256=${'0' * 64}');

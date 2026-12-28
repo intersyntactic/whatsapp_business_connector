@@ -5,8 +5,8 @@
 /// author Meta names by user id, in a group or a one-to-one chat with the
 /// business number, is a [MessageSaid]. Every status, every other message
 /// type and every change of another kind is [NothingToAdmit]. A message the
-/// parser couldn't read is one [Unreadable], which writes no entry; its POST
-/// is still in the raw store.
+/// parser couldn't read is one [Unreadable], which writes no entry: is_relay
+/// logs it, naming its POST in the raw store.
 ///
 /// A message that replies to another quotes it by id, with its author
 /// unknown: the POST names only the quoted message, and the translator reads

@@ -38,7 +38,8 @@ infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
   (one holding anything but day folders is refused), only the relay's user
   may open (0700), outside the logbook and
   its backups. A copy that can't be kept is logged and never refuses the
-  POST.
+  POST. A message that can't be read writes no entry and is logged as
+  `UNREADABLE`, with the sha256 its POST is kept under.
 - `whatsAppEventSource` is `RelayedEventSource.of(whatsAppPlatform)`. Tests
   check, with the vocabulary's `compareEventIdentities`, that a message's
   address and key are the same however it arrives: translated twice, alone,

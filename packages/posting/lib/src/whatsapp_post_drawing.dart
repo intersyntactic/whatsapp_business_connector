@@ -45,7 +45,8 @@ import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.
 ///
 /// [WhyNotDrawn.unknownShape] when [shape] isn't WhatsApp's, its posts don't
 /// go as web requests, it has other than exactly one text slot, it cuts no
-/// slot from a post's text, or [drawFromShape] can't fill it (a list, a
+/// slot from a post's text, or [drawFromShape] can't fill it (a list
+/// whose items a program must choose, a
 /// template that holds itself, or [to] not an endpoint the shape takes). [WhyNotDrawn.tooLong] when the post needs more messages
 /// than [PostShape.maxRequestsPerPost], or one code point escapes longer
 /// than a message.
