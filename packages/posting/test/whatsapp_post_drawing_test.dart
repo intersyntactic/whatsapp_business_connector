@@ -28,7 +28,7 @@ PostContent contentOf(String text, {String? footer}) => PostContent(
   footer: footer == null ? null : PostText.parse(footer)!,
 );
 
-AnswerToPostGrant draw(
+AnswerToDrawingRequest draw(
   PostContent content, {
   PostShape? shape,
   PostEndpoint? to,
@@ -36,7 +36,7 @@ AnswerToPostGrant draw(
   shape: shape ?? whatsAppCloudShape,
   to: to ?? toPerson,
   trajectory: trajectory,
-  post: post,
+  drawingRequest: post,
   content: content,
 );
 
@@ -72,7 +72,7 @@ PostAsWebRequests webRequestsOf(PostShape shape) => switch (shape.delivery) {
 String bodyText(JsonObject body) =>
     body.valueAtKeyFromData('text')!.asObject().string('body');
 
-WhyNotDrawn? refusal(AnswerToPostGrant answer) => switch (answer) {
+WhyNotDrawn? refusal(AnswerToDrawingRequest answer) => switch (answer) {
   RefusedToDraw(:final why) => why,
   DrawnPost() => null,
 };
@@ -424,10 +424,10 @@ void main() {
       );
     });
 
-    test('names the trajectory and the grant it answers', () {
+    test('names the trajectory and the request it answers', () {
       final answer = draw(contentOf('a' * 50000));
       expect(answer.trajectory, trajectory);
-      expect(answer.post, post);
+      expect(answer.drawingRequest, post);
     });
   });
 }

@@ -19,10 +19,12 @@ void main() {
   Future<(int, String, String)> run(
     List<String> args, {
     String stdin = '',
+    Map<String, String> environment = const {},
   }) async {
     final (out, err) = (StringBuffer(), StringBuffer());
     final code = await program.run(
       args,
+      environment: environment,
       input: Stream.value(utf8.encode(stdin)),
       out: out,
       err: err,
@@ -34,7 +36,7 @@ void main() {
     'shape': whatsAppCloudShape.toJson(),
     'to': encodePostEndpoint(to),
     'trajectory': 'a' * 64,
-    'post': 'b' * 64,
+    'drawingRequest': 'b' * 64,
     'content': encodePostContent(PostContent(text: PostText.parse(text)!)),
   });
 
@@ -53,7 +55,7 @@ void main() {
   test('`draw` prints the drawn post', () async {
     final (code, out, err) = await run(['draw'], stdin: request());
     expect((code, err), (0, ''));
-    final drawn = AnswerToPostGrant.fromJson(JsonValue.decode(out));
+    final drawn = AnswerToDrawingRequest.fromJson(JsonValue.decode(out));
     expect(drawn, isA<DrawnPost>());
     expect(
       (drawn as DrawnPost).bodies.single.toJson(), // cast-ok: just checked

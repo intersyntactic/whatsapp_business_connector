@@ -30,7 +30,7 @@ they resolve together into one `pubspec.lock`.
 
 | Package | Folder | Holds |
 |---|---|---|
-| `is_whatsapp_business_posting` | `packages/posting` | `whatsAppCloudShape`, WhatsApp's post shape as data for sign-off, and `drawWhatsAppPost`, also run as the `whatsapp-business-post-drawing` program: a granted post drawn into the body of each Cloud API request, or a refusal to draw it. Reading grants from the logbook is not built yet. [Its README](packages/posting/README.md). |
+| `is_whatsapp_business_posting` | `packages/posting` | `whatsAppCloudShape`, WhatsApp's post shape as data for sign-off, and `drawWhatsAppPost`, also run as the `whatsapp-business-post-drawing` program: an approved post drawn into the body of each Cloud API request, or a refusal to draw it. Its `answer-requests` answers the flight director's drawing requests from the logbook. [Its README](packages/posting/README.md). |
 | `is_whatsapp_business_relay` | `packages/relay` | The `whatsapp-business-relay` program, the public entry point for Meta's webhooks: each POST's signature and business number checked, its bytes parsed, and `WhatsAppEventTranslator` saying what each message in it is. [Its README](packages/relay/README.md) says how to run it. |
 | `is_whatsapp_business_vocabulary` | `packages/vocabulary` | What the relay and the posting half agree on: the ids a post is addressed by, and `whatsAppPostEndpoint`, the values a conversation's posts pin. [Its README](packages/vocabulary/README.md). |
 
@@ -45,6 +45,6 @@ Meta. The Cloud API is governed by Meta's business terms.
 dart pub get
 dart analyze --fatal-infos
 (cd packages/relay && dart test && dart run tool/mutate.dart)
-(cd packages/posting && dart test)
+(cd packages/posting && dart test && dart run tool/mutate.dart)
 (cd packages/vocabulary && dart test)
 ```

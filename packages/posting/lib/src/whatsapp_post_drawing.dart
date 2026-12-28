@@ -1,12 +1,12 @@
-/// How a granted WhatsApp post is drawn into the bodies of the Cloud API
-/// requests that send it: generic over the post shape the grant carries,
+/// How an approved WhatsApp post is drawn into the bodies of the Cloud API
+/// requests that send it: generic over the post shape the request carries,
 /// so a variant signed off after this was built draws all the same.
 library;
 
 import 'package:characters/characters.dart';
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show
-        AnswerToPostGrant,
+        AnswerToDrawingRequest,
         DrawnPost,
         EscapeTable,
         PostContent,
@@ -24,7 +24,7 @@ import 'package:is_node_vocabulary/is_node_vocabulary.dart'
 import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
     show whatsAppPlatform;
 
-/// The answer to the post granted at [post] in [trajectory]: [content]
+/// The answer to the logbook entry [drawingRequest] in [trajectory]: [content]
 /// drawn into one body per message under [shape], to [to], or a refusal.
 ///
 /// This program only cuts the text into pieces; [drawFromShape] fills each
@@ -50,15 +50,18 @@ import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.
 /// template that holds itself, or [to] not an endpoint the shape takes). [WhyNotDrawn.tooLong] when the post needs more messages
 /// than [PostShape.maxRequestsPerPost], or one code point escapes longer
 /// than a message.
-AnswerToPostGrant drawWhatsAppPost({
+AnswerToDrawingRequest drawWhatsAppPost({
   required PostShape shape,
   required PostEndpoint to,
   required TrajectoryId trajectory,
-  required EntryId post,
+  required EntryId drawingRequest,
   required PostContent content,
 }) {
-  RefusedToDraw refuse(WhyNotDrawn why) =>
-      RefusedToDraw(trajectory: trajectory, post: post, why: why);
+  RefusedToDraw refuse(WhyNotDrawn why) => RefusedToDraw(
+    trajectory: trajectory,
+    drawingRequest: drawingRequest,
+    why: why,
+  );
 
   final slot = switch (shape.textSlots) {
     [final only] => only,
@@ -96,7 +99,7 @@ AnswerToPostGrant drawWhatsAppPost({
   // The text is never blank, so there is at least one piece.
   return DrawnPost.of(
     trajectory: trajectory,
-    post: post,
+    drawingRequest: drawingRequest,
     bodies: bodies.nonNulls.toList(),
   )!;
 }

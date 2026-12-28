@@ -13,17 +13,63 @@ workspace:
   - packages/vocabulary
 
 # r5 is unpublished: each is pinned to the coordinator's commit until it
-# publishes. Nothing tagged from this workspace may carry these.
+# publishes, but is_conversation_vocabulary, which is at the head of
+# https://github.com/intersyntactic/conversation_vocabulary/pull/54, still in
+# review. Nothing tagged from this workspace may carry these.
 dependency_overrides:
+  is_action_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/action_vocabulary
+      ref: a5dd90c3b990c562e63b7bc71624b6e564e90cdc
+  is_agent_loop_entries:
+    git:
+      url: https://github.com/intersyntactic/agent_loop
+      ref: 16b1b7c2b9ef3ef0e197fb3b31efc6918db52566
+      path: packages/entries
+  is_append_only_record:
+    git:
+      url: https://github.com/intersyntactic/logbook
+      ref: 5408727041b4b9a5e6e89f51523b187ca5e2db48
+      path: packages/append_only_record
   is_conversation_vocabulary:
     git:
       url: https://github.com/intersyntactic/conversation_vocabulary
-      ref: dd22a7b37496f3237d3dc3f4af6f549b879b6915
+      ref: 3a41106cb2371ccb8258d6864816b1392d3d9d21
+  is_driver_unit_take_loop:
+    git:
+      url: https://github.com/intersyntactic/driver_unit_take_loop
+      ref: d28f3c287de451e75550f8b6c1e79d29860feb6a
+  is_driver_version_check:
+    git:
+      url: https://github.com/intersyntactic/driver_version_check
+      ref: eee4484a9012a09c57c0fcbf99079615ba937fcd
+  is_driver_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/driver_vocabulary
+      ref: 3758bf699c48e96d546b98b324b16826532788a5
+  is_file_request_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/file_request_vocabulary
+      ref: 57b9ba01cb7189c3d5eca2767f34b15b4dc3f7bd
+  is_flight_director_entries:
+    git:
+      url: https://github.com/intersyntactic/flight_director
+      ref: 80f025fb7f26997731864a5978f13ef1fa613f03
+      path: packages/entries
+  is_flight_rules:
+    git:
+      url: https://github.com/intersyntactic/flight_rules
+      ref: a54915e82e57fdd64cd4768f23937aed438e21cc
   is_logbook_client:
     git:
       url: https://github.com/intersyntactic/logbook
       ref: 5408727041b4b9a5e6e89f51523b187ca5e2db48
       path: packages/client
+  is_logbook_service:
+    git:
+      url: https://github.com/intersyntactic/logbook
+      ref: 5408727041b4b9a5e6e89f51523b187ca5e2db48
+      path: packages/service
   is_logbook_vocabulary:
     git:
       url: https://github.com/intersyntactic/logbook
@@ -41,6 +87,10 @@ dependency_overrides:
     git:
       url: https://github.com/intersyntactic/outcome_vocabulary
       ref: a82e572bfc2dc8f35704537974bb84537f9860c7
+  is_program_request_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/program_request_vocabulary
+      ref: a653fad0d32d97e63645ae5ef9a388680579984e
   is_relay:
     git:
       url: https://github.com/intersyntactic/relay
@@ -49,6 +99,22 @@ dependency_overrides:
     git:
       url: https://github.com/intersyntactic/relayed_event_vocabulary
       ref: 04775db4001445737b2b297b741aa076c48b19ff
+  is_tool_call_handler:
+    git:
+      url: https://github.com/intersyntactic/tool_call_handler
+      ref: 1893519a896530ebf14aa34528298fa234aab002
+  is_tool_definition_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/tool_definition_vocabulary
+      ref: 9181e6f1ab54dcd596fb54f10427b862f5fc9cdb
+  is_tool_expression_language:
+    git:
+      url: https://github.com/intersyntactic/tool_expression_language
+      ref: ec0e886d5c24f996ac899c9d144a69093aa9fb73
+  is_unix_socket_user_check:
+    git:
+      url: https://github.com/intersyntactic/unix_socket_user_check
+      ref: 54277b21879544bc3b1b91831e6795ad84f891fa
   is_web_request_vocabulary:
     git:
       url: https://github.com/intersyntactic/web_request_vocabulary
