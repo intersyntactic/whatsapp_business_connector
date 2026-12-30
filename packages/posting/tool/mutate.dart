@@ -1,4 +1,4 @@
-/// Breaks each safeguard of the drawing loop alone and runs its tests, in a
+/// Breaks each safeguard of the drawing loop and the layouts alone and runs its tests, in a
 /// copy of the workspace, so nobody reads a broken file here. A mutant that
 /// survives is a safeguard no test holds; one that is stale names code that
 /// has moved; one that doesn't compile proves nothing.
@@ -12,6 +12,9 @@ typedef Mutant = ({String name, String file, String from, String to});
 
 const _loop = 'lib/src/answer_drawing_requests.dart';
 const _program = 'bin/whatsapp_business_post_drawing.dart';
+const _layouts = 'lib/src/whatsapp_layouts.dart';
+const _routing = 'lib/src/whatsapp_routing_fields.dart';
+const _drawing = 'lib/src/whatsapp_post_drawing.dart';
 
 const mutants = <Mutant>[
   (
@@ -71,8 +74,8 @@ const mutants = <Mutant>[
   (
     name: 'an answer names another entry',
     file: _loop,
-    from: 'drawingRequest: id,\n        content: content,',
-    to: 'drawingRequest: request.proposal,\n        content: content,',
+    from: 'drawingRequest: id,',
+    to: 'drawingRequest: request.proposal,',
   ),
   (
     name: 'a refused read is tried again for ever',
@@ -85,6 +88,42 @@ const mutants = <Mutant>[
     file: _program,
     from: ".startsWith('/')",
     to: '.isNotEmpty',
+  ),
+  (
+    name: 'a layout posts from any number',
+    file: _layouts,
+    from: "              'oneOf': [for (final id in numbers.ids) id.value],\n",
+    to: '',
+  ),
+  (
+    name: 'a layout lets a connector say who a message goes to',
+    file: _layouts,
+    from: "'to': {'pinned': WhatsAppPin.to.wire},",
+    to: "'to': {'place': {'name': 'to', 'takes': 'text', 'mayBeLeftOut': false}},",
+  ),
+  (
+    name: 'a layout lets a connector say the whole text object',
+    file: _layouts,
+    from: "'takes': 'text',",
+    to: "'takes': 'json',",
+  ),
+  (
+    name: 'a notice keeps its formatting characters',
+    file: _layouts,
+    from: "'escape': _noMarkdown,",
+    to: "'escape': <String, Object?>{},",
+  ),
+  (
+    name: 'only a routing field at the top is seen',
+    file: _routing,
+    from: '[...path, key]',
+    to: '[key]',
+  ),
+  (
+    name: 'any shape at all is drawn for',
+    file: _drawing,
+    from: 'WhatsAppLayout.of(shape) == null',
+    to: 'shape.maxRequestsPerPost < 1',
   ),
 ];
 
@@ -130,7 +169,6 @@ Future<Verdict> _try(Mutant mutant, String package) async {
     final tested = await Process.run('dart', [
       'test',
       '--fail-fast',
-      'test/answer_drawing_requests_test.dart',
     ], workingDirectory: package);
     return tested.exitCode == 0 ? Verdict.survived : Verdict.killed;
   } finally {

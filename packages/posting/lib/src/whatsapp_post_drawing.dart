@@ -1,58 +1,45 @@
-/// How an approved WhatsApp post is drawn into the bodies of the Cloud API
-/// requests that send it: generic over the post shape the request carries,
-/// so a variant signed off after this was built draws all the same.
+/// How an agent's post is laid out for WhatsApp: its text cut into messages.
 library;
 
 import 'package:characters/characters.dart';
+import 'package:checked_json/checked_json.dart' show JsonValue;
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show
         AnswerToDrawingRequest,
         DrawnPost,
-        EscapeTable,
+        MessageContents,
+        OrdinaryPostShape,
         PostContent,
-        PostAsWebRequests,
-        PostEndpoint,
-        PostShape,
         PostText,
         RefusedToDraw,
-        TextSource,
+        TooManyMessages,
+        UnknownShape,
         WhyNotDrawn,
-        drawFromShape,
-        textSlotSources;
+        withLineFeeds;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
-import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
-    show whatsAppPlatform;
 
-/// The answer to the logbook entry [drawingRequest] in [trajectory]: [content]
-/// drawn into one body per message under [shape], to [to], or a refusal.
+import 'whatsapp_layouts.dart';
+
+/// What joins a post's text and its footer: a blank line, so a short footed
+/// post is one message.
+const whatsAppFooterJoin = '\n\n';
+
+/// The answer to the logbook entry [drawingRequest] in [trajectory]: what
+/// goes in each message's [whatsAppTextPlace] to say [content], or a refusal.
 ///
-/// This program only cuts the text into pieces; [drawFromShape] fills each
-/// body from the shape's data (its literals, each pinned value from [to],
-/// which is the relay's and never this program's, the trajectory's id, and
-/// the piece in the text slot, escaped by the slot's table). It cuts
-/// [textSlotSources], the sources the flight director checks a slot
-/// against, after each `\r\n` and lone `\r` becomes `\n`: when [shape] has a
-/// [PostShape.footerJoin], the text, that join and the footer as one, so a
-/// short footed post is one message; otherwise the text and the footer
-/// separately, so the footer is messages of its own.
+/// The text, [whatsAppFooterJoin] and the footer are cut as one, after each
+/// `\r\n` and lone `\r` becomes `\n`. A piece is at most [whatsAppMaxText]
+/// UTF-16 code units. A long text is cut only between grapheme clusters, at
+/// the last whitespace past halfway when there is one; a cluster longer than
+/// a whole message, the one thing cut inside a character, is cut between code
+/// points. Whitespace at a cut is dropped, and a piece left blank is not sent.
 ///
-/// A piece is at most the slot's `maxLength` UTF-16 code units, escaped. A
-/// long text is cut only between grapheme clusters, at the last whitespace
-/// past halfway when there is one; a cluster longer than a whole message,
-/// the one thing cut inside a character, is cut between code points.
-/// Whitespace at a cut is dropped, and a piece left blank is not sent.
-///
-/// [WhyNotDrawn.unknownShape] when [shape] isn't WhatsApp's, its posts don't
-/// go as web requests, it has other than exactly one text slot, it cuts no
-/// slot from a post's text, or [drawFromShape] can't fill it (a list
-/// whose items a program must choose, a
-/// template that holds itself, or [to] not an endpoint the shape takes). [WhyNotDrawn.tooLong] when the post needs more messages
-/// than [PostShape.maxRequestsPerPost], or one code point escapes longer
-/// than a message.
+/// [UnknownShape] when [shape] isn't one of this connector's post layouts,
+/// limited to an agency's numbers. [TooManyMessages] over
+/// [whatsAppMaxMessages].
 AnswerToDrawingRequest drawWhatsAppPost({
-  required PostShape shape,
-  required PostEndpoint to,
+  required OrdinaryPostShape shape,
   required TrajectoryId trajectory,
   required EntryId drawingRequest,
   required PostContent content,
@@ -63,59 +50,30 @@ AnswerToDrawingRequest drawWhatsAppPost({
     why: why,
   );
 
-  final slot = switch (shape.textSlots) {
-    [final only] => only,
-    _ => null,
-  };
-  final sources = textSlotSources(shape, content, TextSource.post);
-  if (shape.platform != whatsAppPlatform ||
-      shape.delivery is! PostAsWebRequests ||
-      slot == null ||
-      sources == null) {
-    return refuse(WhyNotDrawn.unknownShape);
+  // An ordinary post's shape, so never the notice.
+  if (WhatsAppLayout.of(shape) == null) return refuse(const UnknownShape());
+  final messages = _cut(
+    withLineFeeds(
+      [content.text.value, ?content.footer?.value].join(whatsAppFooterJoin),
+    ),
+  );
+  if (messages.length > whatsAppMaxMessages) {
+    return refuse(TooManyMessages.of(messages.length)!); // over one
   }
-  final table = _escaper(slot.escape);
-  final pieces = <String>[];
-  for (final source in sources) {
-    final cut = _cut(source, slot.maxLength, table);
-    if (cut == null) return refuse(WhyNotDrawn.tooLong);
-    pieces.addAll(cut);
-  }
-  if (pieces.length > shape.maxRequestsPerPost) {
-    return refuse(WhyNotDrawn.tooLong);
-  }
-  final bodies = [
-    for (final piece in pieces)
-      drawFromShape(
-        shape: shape,
-        to: to,
-        trajectory: trajectory,
-        // _cut keeps only pieces PostText.parse takes.
-        text: PostText.parse(piece)!,
-      ),
-  ];
-  // Every piece fits the slot, so a null is the shape or the endpoint.
-  if (bodies.contains(null)) return refuse(WhyNotDrawn.unknownShape);
-  // The text is never blank, so there is at least one piece.
   return DrawnPost.of(
     trajectory: trajectory,
     drawingRequest: drawingRequest,
-    bodies: bodies.nonNulls.toList(),
-  )!;
+    contents: [
+      for (final text in messages)
+        MessageContents({whatsAppTextPlace: JsonValue.parse(text)}),
+    ],
+  )!; // a post's text is never blank, so there is at least one message
 }
 
-/// An escape table's escaped length of each code point.
-typedef _Escaper = ({int Function(int) size});
-
-_Escaper _escaper(EscapeTable table) =>
-    (size: (rune) => table.escape(String.fromCharCode(rune)).text.length);
-
-/// [s] cut into pieces whose escaped form is at most [max] code units, as
-/// [drawWhatsAppPost] describes; null when one code point alone escapes
-/// longer than [max]. Blank [s] gives no pieces.
-List<String>? _cut(String s, int max, _Escaper table) {
-  int sizeOf(String cluster) =>
-      cluster.runes.fold(0, (n, r) => n + table.size(r));
+/// [s] cut into messages, as [drawWhatsAppPost] describes. Blank [s] gives
+/// none.
+List<String> _cut(String s) {
+  const max = whatsAppMaxText;
   final clusters = s.characters.toList();
   final pieces = <String>[];
   var start = 0;
@@ -124,10 +82,8 @@ List<String>? _cut(String s, int max, _Escaper table) {
       start++;
     }
     if (start == clusters.length) return pieces;
-    if (sizeOf(clusters[start]) > max) {
-      final runs = _cutBetweenCodePoints(clusters[start], max, table);
-      if (runs == null) return null;
-      pieces.addAll(runs);
+    if (clusters[start].length > max) {
+      pieces.addAll(_cutBetweenCodePoints(clusters[start]));
       start++;
       continue;
     }
@@ -136,7 +92,7 @@ List<String>? _cut(String s, int max, _Escaper table) {
     int? gapPastHalfway;
     while (end < clusters.length) {
       if (size > max ~/ 2 && _isGap(clusters[end])) gapPastHalfway = end;
-      final next = size + sizeOf(clusters[end]);
+      final next = size + clusters[end].length;
       if (next > max) break;
       size = next;
       end++;
@@ -154,24 +110,19 @@ List<String>? _cut(String s, int max, _Escaper table) {
 }
 
 /// [cluster], longer than one message, cut into runs of whole code points
-/// of at most [max] escaped code units, leaving out any run that is blank;
-/// null when one code point alone is longer.
-List<String>? _cutBetweenCodePoints(String cluster, int max, _Escaper table) {
+/// that each fit one, leaving out any run that is blank.
+List<String> _cutBetweenCodePoints(String cluster) {
   final runs = <String>[];
   final run = StringBuffer();
-  var size = 0;
   void flush() {
     if (PostText.parse(run.toString()) != null) runs.add(run.toString());
     run.clear();
-    size = 0;
   }
 
   for (final rune in cluster.runes) {
-    final n = table.size(rune);
-    if (n > max) return null;
-    if (size + n > max) flush();
-    run.writeCharCode(rune);
-    size += n;
+    final character = String.fromCharCode(rune);
+    if (run.length + character.length > whatsAppMaxText) flush();
+    run.write(character);
   }
   flush();
   return runs;

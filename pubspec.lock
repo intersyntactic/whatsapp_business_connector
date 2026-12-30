@@ -162,13 +162,14 @@ packages:
     source: hosted
     version: "1.1.0"
   is_account_vocabulary:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: is_account_vocabulary
-      sha256: e3135b29e6b889c95d2379a42368baf1baa6633603e28772fbacc660ae2041a2
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.2.0"
+      path: "."
+      ref: "514a5a9876c3a947a39356f54ba69315215de676"
+      resolved-ref: "514a5a9876c3a947a39356f54ba69315215de676"
+      url: "https://github.com/intersyntactic/account_vocabulary"
+    source: git
+    version: "0.3.0"
   is_action_vocabulary:
     dependency: "direct overridden"
     description:
@@ -191,8 +192,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/append_only_record"
-      ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
-      resolved-ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
+      ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
+      resolved-ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
       url: "https://github.com/intersyntactic/logbook"
     source: git
     version: "0.1.0"
@@ -208,8 +209,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: "3a41106cb2371ccb8258d6864816b1392d3d9d21"
-      resolved-ref: "3a41106cb2371ccb8258d6864816b1392d3d9d21"
+      ref: "20fb67d80870a253871c5ced6c1b6963dbac8149"
+      resolved-ref: "20fb67d80870a253871c5ced6c1b6963dbac8149"
       url: "https://github.com/intersyntactic/conversation_vocabulary"
     source: git
     version: "0.17.0"
@@ -217,8 +218,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: d28f3c287de451e75550f8b6c1e79d29860feb6a
-      resolved-ref: d28f3c287de451e75550f8b6c1e79d29860feb6a
+      ref: bd4efe49ba7cd29510f4d7bbb0d3df7eb125ff77
+      resolved-ref: bd4efe49ba7cd29510f4d7bbb0d3df7eb125ff77
       url: "https://github.com/intersyntactic/driver_unit_take_loop"
     source: git
     version: "0.11.0"
@@ -253,8 +254,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/entries"
-      ref: "80f025fb7f26997731864a5978f13ef1fa613f03"
-      resolved-ref: "80f025fb7f26997731864a5978f13ef1fa613f03"
+      ref: c7b1a8c3538b932a42d1a2d01bdfdc1540d15768
+      resolved-ref: c7b1a8c3538b932a42d1a2d01bdfdc1540d15768
       url: "https://github.com/intersyntactic/flight_director"
     source: git
     version: "0.6.0"
@@ -262,8 +263,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: a54915e82e57fdd64cd4768f23937aed438e21cc
-      resolved-ref: a54915e82e57fdd64cd4768f23937aed438e21cc
+      ref: b87ace5fb7c109270588036862f6b982c9c67b04
+      resolved-ref: b87ace5fb7c109270588036862f6b982c9c67b04
       url: "https://github.com/intersyntactic/flight_rules"
     source: git
     version: "0.34.0"
@@ -271,8 +272,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/client"
-      ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
-      resolved-ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
+      ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
+      resolved-ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
       url: "https://github.com/intersyntactic/logbook"
     source: git
     version: "0.17.0"
@@ -280,8 +281,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/service"
-      ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
-      resolved-ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
+      ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
+      resolved-ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
       url: "https://github.com/intersyntactic/logbook"
     source: git
     version: "0.18.0"
@@ -289,11 +290,20 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/vocabulary"
-      ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
-      resolved-ref: "5408727041b4b9a5e6e89f51523b187ca5e2db48"
+      ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
+      resolved-ref: "738e0b3b61cf551be2ac86aa96519781c8d951a4"
       url: "https://github.com/intersyntactic/logbook"
     source: git
     version: "0.12.0"
+  is_media_type:
+    dependency: "direct overridden"
+    description:
+      path: "."
+      ref: "9e8fa845f57ae1046d7dda0b38cc75186a2bb973"
+      resolved-ref: "9e8fa845f57ae1046d7dda0b38cc75186a2bb973"
+      url: "https://github.com/intersyntactic/media_type"
+    source: git
+    version: "0.1.0"
   is_model_vocabulary:
     dependency: "direct overridden"
     description:
@@ -325,8 +335,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: a653fad0d32d97e63645ae5ef9a388680579984e
-      resolved-ref: a653fad0d32d97e63645ae5ef9a388680579984e
+      ref: "6dc1993c2fab2ce0b7f67065b100f1efcee93290"
+      resolved-ref: "6dc1993c2fab2ce0b7f67065b100f1efcee93290"
       url: "https://github.com/intersyntactic/program_request_vocabulary"
     source: git
     version: "0.9.0"
@@ -436,8 +446,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: "232e08efa1276997bfe05282976e850b859af57e"
-      resolved-ref: "232e08efa1276997bfe05282976e850b859af57e"
+      ref: b7a6b73ce229a7365d24bedfc968180cd7258157
+      resolved-ref: b7a6b73ce229a7365d24bedfc968180cd7258157
       url: "https://github.com/intersyntactic/web_request_vocabulary"
     source: git
     version: "0.15.0"

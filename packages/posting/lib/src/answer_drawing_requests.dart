@@ -8,10 +8,11 @@ import 'package:is_content_id/is_content_id.dart' show ObjectId;
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show
         AnswerToDrawingRequest,
-        ApprovalCardContent,
         DrawnPost,
-        PostContent,
         RefusedToDraw,
+        TooLong,
+        TooManyMessages,
+        UnknownShape,
         WhyNotDrawn;
 import 'package:is_flight_director_entries/is_flight_director_entries.dart'
     show DrawingRequest;
@@ -117,10 +118,10 @@ Future<void> answerDrawingRequests({
     switch (result) {
       case Written() || AlreadyRecorded():
         log(switch (answer) {
-          DrawnPost(:final bodies) =>
-            'drawing request $id: drawn as ${bodies.length}',
+          DrawnPost(:final contents) =>
+            'drawing request $id: drawn as ${contents.length}',
           RefusedToDraw(:final why) =>
-            'drawing request $id: refused, ${why.wire}',
+            'drawing request $id: refused, ${_said(why)}',
         });
       case NotTip():
         log('drawing request $id: already answered');
@@ -160,20 +161,17 @@ Future<void> answerDrawingRequests({
   }
 }
 
-/// The answer to [request], the logbook's entry [id]. WhatsApp has no
-/// approval card, so a request for one is refused.
+/// The answer to [request], the logbook's entry [id].
 AnswerToDrawingRequest answerTo(DrawingRequest request, EntryId id) =>
-    switch (request.content) {
-      final PostContent content => drawWhatsAppPost(
-        shape: request.shape,
-        to: request.to,
-        trajectory: request.trajectory,
-        drawingRequest: id,
-        content: content,
-      ),
-      ApprovalCardContent() => RefusedToDraw(
-        trajectory: request.trajectory,
-        drawingRequest: id,
-        why: WhyNotDrawn.unknownShape,
-      ),
-    };
+    drawWhatsAppPost(
+      shape: request.shape,
+      trajectory: request.trajectory,
+      drawingRequest: id,
+      content: request.content,
+    );
+
+String _said(WhyNotDrawn why) => switch (why) {
+  TooManyMessages(:final messages) => 'too many messages: $messages',
+  TooLong(:final length, :final most) => 'too long: $length of $most',
+  UnknownShape() => 'unknown shape',
+};

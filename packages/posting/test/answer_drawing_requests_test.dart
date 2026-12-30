@@ -12,63 +12,21 @@ import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart';
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
 import 'package:is_whatsapp_business_posting/is_whatsapp_business_posting.dart';
-import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart';
 import 'package:test/test.dart';
 
 import '../bin/whatsapp_business_post_drawing.dart' as program;
+import 'support/fixtures.dart';
 
 final trajectory = TrajectoryId.parse('a' * 64)!;
-final to = whatsAppPostEndpoint(
-  PhoneNumberId.parse('1279664105233186')!,
-  ToPerson(WhatsAppPhoneNumber.parse('61400000000')!),
-);
 
 /// The request to draw [text], for the proposal [n].
-DrawingRequest requestFor(
-  String text, {
-  int n = 1,
-  PostShape? shape,
-  ApprovedText? content,
-}) => DrawingRequest.of(
+DrawingRequest requestFor(String text, {int n = 1}) => DrawingRequest.of(
   proposal: EntryId.parse('$n'.padLeft(64, '0'))!,
   trajectory: trajectory,
-  shape: shape ?? whatsAppCloudShape,
-  to: to,
-  content: content ?? PostContent(text: PostText.parse(text)!),
+  shape: postShape,
+  to: toPerson,
+  content: PostContent(text: PostText.parse(text)!),
 )!;
-
-/// An approval card's shape on WhatsApp's platform, which the connector has
-/// none of.
-PostShape cardShape() {
-  Object slot(String source) => {
-    'text': {
-      'escape': 'none',
-      'maxLength': 4096,
-      'nonEmpty': true,
-      'source': source,
-    },
-  };
-  return PostShape.fromJson(
-    JsonValue.parse(
-      {
-        ...whatsAppCloudShapeJson(),
-        'maxRequestsPerPost': 1,
-        'templates': {
-          'message': {
-            'object': {
-              'recipient_type': {'pinned': 'recipient_type'},
-              'to': {'pinned': 'to'},
-              'what': slot('whatItDoes'),
-              'change': slot('change'),
-              'approve': {'cardSecret': 'approve'},
-              'refuse': {'cardSecret': 'refuse'},
-            },
-          },
-        },
-      }..remove('footerJoin'),
-    ),
-  );
-}
 
 /// The logbook service itself, run as its own program.
 final class _Service {
@@ -211,12 +169,11 @@ void main() {
         final drawn = got[id];
         expect(drawn?.drawingRequest.hex, id.hex);
         expect(
-          GrantToPost.of(
+          OrdinaryPostGrant.of(
             shape: asked.shape,
             to: asked.to,
             asAccount: Account.parse('enspyr')!,
             trajectory: asked.trajectory,
-            content: asked.content,
             drawn: drawn! as DrawnPost, // cast-ok: a refusal fails the test
           ),
           isNotNull,
@@ -244,29 +201,19 @@ void main() {
       expect(logged, contains(contains('does not read')));
     });
 
-    test('refuses a post too long, and an approval card', () async {
+    test('refuses a post too long, saying how many messages', () async {
       await serve(table);
-      PostText text(String s) => PostText.parse(s)!;
       final long = await ask(requestFor('a' * 50000));
-      final card = await ask(
-        requestFor(
-          '',
-          n: 2,
-          shape: cardShape(),
-          content: ApprovalCardContent.showing(
-            why: text('why'),
-            whatItDoes: text('what'),
-            change: text('change'),
-          ),
+      final got = await answersOnce(1);
+      expect(
+        got[long],
+        isA<RefusedToDraw>().having(
+          (r) => r.why,
+          'why',
+          TooManyMessages.of(13),
         ),
       );
-      final got = await answersOnce(2);
-      WhyNotDrawn? why(ObjectId id) => switch (got[id]) {
-        RefusedToDraw(:final why) => why,
-        _ => null,
-      };
-      expect(why(long), WhyNotDrawn.tooLong);
-      expect(why(card), WhyNotDrawn.unknownShape);
+      expect(logged, contains(contains('refused, too many messages: 13')));
     });
 
     test('logs no post\'s text', () async {
@@ -285,7 +232,6 @@ void main() {
               'LOGBOOK_READ_SOCKET': '${dir.path}/r.sock',
               'LOGBOOK_WRITE_SOCKET': '${dir.path}/w.sock',
             },
-            input: const Stream.empty(),
             out: StringBuffer(),
             err: err,
           )
@@ -403,7 +349,6 @@ void main() {
       final code = await program.run(
         ['answer-requests'],
         environment: environment,
-        input: const Stream.empty(),
         out: StringBuffer(),
         err: StringBuffer(),
       );
@@ -418,7 +363,6 @@ void main() {
         'LOGBOOK_READ_SOCKET': '/tmp/no-such-logbook-r',
         'LOGBOOK_WRITE_SOCKET': '/tmp/no-such-logbook-w',
       },
-      input: const Stream.empty(),
       out: StringBuffer(),
       err: StringBuffer(),
     );
