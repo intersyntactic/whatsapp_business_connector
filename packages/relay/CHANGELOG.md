@@ -4,6 +4,47 @@ From 0.10.0 this is is_whatsapp_business_relay, tagged
 `is_whatsapp_business_relay-vX.Y.Z` (annotated) on main and not published:
 infra builds it from the tag. 0.9.0 was tagged `is_whatsapp_relay-v0.9.0`.
 
+## 0.11.0
+
+- Each message now names where a post to its conversation goes: a
+  `PostEndpoint` of platform `whatsapp-business` (is_conversation_vocabulary 0.17),
+  pinning `phone_number_id` (the business number it came to),
+  `recipient_type` and `to`: a group's id for a group, the sender's phone
+  number, Meta's `from`, for a one-to-one chat. Every value comes from a
+  delivery whose signature was checked, never from the posting program. A
+  sender with no digits-only phone number (a username user, or anything
+  malformed in `from`) has no endpoint, so a post there is refused; a user
+  id is never a recipient.
+- `PhoneNumberId`, `GroupId` and `WhatsAppPhoneNumber` are
+  is_whatsapp_business_vocabulary's, and no longer exported from here:
+  import that package for them. The relay no longer depends on the posting
+  program. `InboundMessage.fromPhone` is new.
+- The platform is named `whatsapp-business` on the wire, where it was
+  `whatsapp`: the entry kind is `whatsapp-business-event`, and addresses
+  and actor ids start `whatsapp-business:` (`whatsapp-business:group:…`,
+  `whatsapp-business:user:…`). The source, the addresses, the actor ids and
+  the endpoints all spell it with is_whatsapp_business_vocabulary's
+  `whatsAppPlatformName`. The logbook's sender table must let the relay's
+  user send `whatsapp-business-event`.
+- On is_relay 0.25.0 and is_relayed_event_vocabulary 0.13.0 (r5): a POST
+  is recorded as one `whatsapp-business-event` entry per message, holding
+  the translated event and the sha256 of the POST, with no head, no time
+  received and no copy of the POST. A status, or a POST with nothing to
+  admit, writes none. A redelivered POST writes the very same entries.
+- The POST's bytes go to a raw store instead, kept 30 days:
+  `whatsAppRelayServer` takes `rawDeliveries`, and the program opens
+  `RawDeliveriesInDayFolders.openFromEnvironment` at the new, required
+  `RAW_DELIVERIES_ROOT`: an absolute path to a folder used for nothing else
+  (one holding anything but day folders is refused), only the relay's user
+  may open (0700), outside the logbook and
+  its backups. A copy that can't be kept is logged and never refuses the
+  POST. A message that can't be read writes no entry and is logged as
+  `UNREADABLE`, with the sha256 its POST is kept under.
+- `whatsAppEventSource` is `RelayedEventSource.of(whatsAppPlatform)`. Tests
+  check, with the vocabulary's `compareEventIdentities`, that a message's
+  address and key are the same however it arrives: translated twice, alone,
+  batched with others, or after a status.
+
 ## 0.10.2
 
 - A signed POST whose text holds a noncharacter (`\uFFFF`) or a lone

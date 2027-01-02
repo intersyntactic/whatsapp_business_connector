@@ -35,3 +35,11 @@ jobs:
         working-directory: packages/relay
       - run: dart run tool/mutate.dart
         working-directory: packages/relay
+      - run: dart test
+        working-directory: packages/posting
+      # Minutes long, and the same on either system.
+      - if: runner.os == 'Linux'
+        run: dart run tool/mutate.dart
+        working-directory: packages/posting
+      - run: dart test
+        working-directory: packages/vocabulary
