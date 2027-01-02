@@ -126,6 +126,11 @@ void main() {
     await stop();
     expect(await code.timeout(const Duration(seconds: 20)), 1);
     expect(err.toString(), isNot(contains('hello')));
+    // infra's deploy waits for this to know that the program has started.
+    expect(
+      err.toString(),
+      startsWith('whatsapp-business-post-drawing: caught up: '),
+    );
   });
 
   test('gives 78 when the sender table lets it write no answer', () async {

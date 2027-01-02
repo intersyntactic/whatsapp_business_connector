@@ -254,8 +254,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/entries"
-      ref: "32dc763bdae59ecb07667150fad4a8ed6b79530b"
-      resolved-ref: "32dc763bdae59ecb07667150fad4a8ed6b79530b"
+      ref: d93b00312e5bd019d84f4413a0604d9fd5602868
+      resolved-ref: d93b00312e5bd019d84f4413a0604d9fd5602868
       url: "https://github.com/intersyntactic/flight_director"
     source: git
     version: "0.6.0"
@@ -263,8 +263,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: "1c3453eef01d7698f0685846b8447ca32774a280"
-      resolved-ref: "1c3453eef01d7698f0685846b8447ca32774a280"
+      ref: "39e51ccc6fcaaea11e39df8d247665ad87971cf9"
+      resolved-ref: "39e51ccc6fcaaea11e39df8d247665ad87971cf9"
       url: "https://github.com/intersyntactic/flight_rules"
     source: git
     version: "0.34.0"
@@ -335,8 +335,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: "9ceb14d3d7f0c0dcf37e62d198be90777043d210"
-      resolved-ref: "9ceb14d3d7f0c0dcf37e62d198be90777043d210"
+      ref: c2dc5b8e18d9a007698a5e69dec593366551eaf2
+      resolved-ref: c2dc5b8e18d9a007698a5e69dec593366551eaf2
       url: "https://github.com/intersyntactic/post_drawing_loop"
     source: git
     version: "0.1.0"
