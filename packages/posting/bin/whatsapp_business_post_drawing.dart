@@ -40,13 +40,18 @@ final usage =
     '<phone_number_id>...\n'
     'layouts: ${[for (final l in WhatsAppLayout.values) l.stableName].join(', ')}';
 
-// exitCode, not exit(): the VM then exits after stdout has flushed.
-Future<void> main(List<String> args) async => exitCode = await run(
-  args,
-  environment: Platform.environment,
-  out: stdout,
-  err: stderr,
-);
+Future<void> main(List<String> args) async {
+  final code = await run(
+    args,
+    environment: Platform.environment,
+    out: stdout,
+    err: stderr,
+  );
+  await stdout.flush();
+  await stderr.flush();
+  // With only exitCode set, the VM runs on while a socket is still open.
+  exit(code);
+}
 
 /// The program, with its environment and streams given, so a test can stand in for them.
 Future<int> run(
