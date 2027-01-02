@@ -4,6 +4,8 @@ library;
 
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
     show
+        ACardKind,
+        EachField,
         FixedPart,
         InAPost,
         ListEntry,
@@ -12,7 +14,8 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         OrdinaryPostShape,
         PinnedPart,
         PlacePart,
-        TrajectoryPart;
+        TrajectoryPart,
+        WhyPart;
 
 /// Every field that says where a message goes, who sees it, who it is from
 /// or what kind it is, from Meta's reference for
@@ -65,7 +68,11 @@ Iterable<(List<String>, PlacePart)> _placesIn(
       for (final entry in entries) {
         yield* _placesIn(entry, path);
       }
-    case FixedPart() || PinnedPart() || TrajectoryPart():
-      break; // our side's, so nobody's to fill in
+    case FixedPart() ||
+        PinnedPart() ||
+        TrajectoryPart() ||
+        EachField<ACardKind>() ||
+        WhyPart<ACardKind>():
+      break; // our side's, or only ever in a card: nobody's to fill in
   }
 }

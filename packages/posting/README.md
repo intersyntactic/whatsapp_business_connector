@@ -52,14 +52,10 @@ and the texts this package gives it, and the web request driver sends it.
   cut as one, so a short footed post is one message. A message is at most 4096
   UTF-16 code units. A long text is cut only between grapheme clusters, at the
   last whitespace past halfway when there is one.
-- `answerDrawingRequests` answers each of the flight director's WhatsApp
-  drawing requests in the logbook, once, naming the request as previous.
-  Trouble with one request is logged and passed over, so it never holds up
-  the other posts; the flight director denies a post nobody answers. It
-  stops only when the sender table won't let it answer, or when an answer
-  may or may not be in, which a restart reads back.
-- The program `whatsapp-business-post-drawing` runs that loop
-  (`answer-requests`) and prints a layout for sign-off
+- The program `whatsapp-business-post-drawing` answers the flight director's
+  WhatsApp drawing requests in the logbook (`answer-requests`), with the loop
+  every connector shares,
+  [is_post_drawing_loop](https://github.com/intersyntactic/post_drawing_loop), and prints a layout for sign-off
   (`shape <layout> <phone_number_id>...`).
 
 ## Running it
@@ -69,8 +65,8 @@ LOGBOOK_READ_SOCKET=<absolute path> LOGBOOK_WRITE_SOCKET=<absolute path> \
   dart run is_whatsapp_business_posting:whatsapp-business-post-drawing answer-requests
 ```
 
-It exits 78 when starting it again would stop it the same way, and 1 when
-the logbook went away and it should be started again. The sender table needs,
+It exits 78 when starting it again would stop it the same way, and 1 when it
+should be started again; the shared loop's README says which fault gives which. The sender table needs,
 beside what it gives the flight director:
 
 ```

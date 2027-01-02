@@ -12,8 +12,6 @@ main and not published.
   message, and which of them a shape opens to a connector's contents.
 - `drawWhatsAppPost`: an agent's post as the text of each message, at most ten
   of at most 4096 UTF-16 code units, or a refusal.
-- `answerDrawingRequests`: answers each `drawing-request.whatsapp-business`
-  in the logbook under `answer-to-drawing-request.whatsapp-business`, once.
-  Trouble with one request never holds up the others.
-- The `whatsapp-business-post-drawing` program: `answer-requests` runs that
-  loop, and `shape` prints a layout for the numbers given.
+- The `whatsapp-business-post-drawing` program: `answer-requests` answers the
+  flight director's WhatsApp drawing requests in the logbook, with
+  is_post_drawing_loop, and `shape` prints a layout for the numbers given.

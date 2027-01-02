@@ -1,5 +1,5 @@
-/// Breaks each safeguard of the drawing loop and the layouts alone and runs its tests, in a
-/// copy of the workspace, so nobody reads a broken file here. A mutant that
+/// Breaks each safeguard of the drawing and the layouts alone and runs its
+/// tests, in a copy of the workspace, so nobody reads a broken file here. A mutant that
 /// survives is a safeguard no test holds; one that is stale names code that
 /// has moved; one that doesn't compile proves nothing.
 ///
@@ -10,7 +10,6 @@ import 'dart:io';
 
 typedef Mutant = ({String name, String file, String from, String to});
 
-const _loop = 'lib/src/answer_drawing_requests.dart';
 const _program = 'bin/whatsapp_business_post_drawing.dart';
 const _layouts = 'lib/src/whatsapp_layouts.dart';
 const _routing = 'lib/src/whatsapp_routing_fields.dart';
@@ -18,76 +17,10 @@ const _drawing = 'lib/src/whatsapp_post_drawing.dart';
 
 const mutants = <Mutant>[
   (
-    name: 'an answer extends nothing',
-    file: _loop,
-    from: '      previous: entry.id,\n',
-    to: '',
-  ),
-  (
-    name: 'an answered request is answered again',
-    file: _loop,
-    from: 'unanswered.remove(previous);',
-    to: 'break;',
-  ),
-  (
-    name: 'a new request is not answered',
-    file: _loop,
-    from: 'case final Entry request when caughtUp:\n        await answer(request);',
-    to: 'case Entry() when caughtUp:\n        break;',
-  ),
-  (
-    name: 'a refusal about one chain stops it',
-    file: _loop,
-    from: "log('ERROR: drawing request \$id: the answer was refused: \$why');",
-    to: 'throw SenderTableRefusesAnswers(why);',
-  ),
-  (
-    name: 'a kind the table does not give is passed over',
-    file: _loop,
-    from: 'RefusedKindForUser() ||',
-    to: 'RefusedWithoutDetail(reason: RefusalWithoutDetail.tooLarge) ||',
-  ),
-  (
-    name: 'a kind that may not follow is passed over',
-    file: _loop,
-    from: 'RefusalWithoutDetail.kindMayNotFollow',
-    to: 'RefusalWithoutDetail.tooLarge',
-  ),
-  (
-    name: 'a bug drawing one post stops it',
-    file: _loop,
-    from: '} on Object catch (e) {',
-    to: '} on Exception catch (e) {',
-  ),
-  (
-    name: 'the bug\'s message is logged',
-    file: _loop,
-    from: r'${e.runtimeType} drawing it',
-    to: r'$e StateError drawing it',
-  ),
-  (
-    name: 'an answer that may not be in is passed over',
-    file: _loop,
-    from: 'throw AnswerMayOrMayNotBeIn(entry.id, why);',
-    to: 'log(why);',
-  ),
-  (
     name: 'an answer names another entry',
-    file: _loop,
+    file: _drawing,
     from: 'drawingRequest: id,',
     to: 'drawingRequest: request.proposal,',
-  ),
-  (
-    name: 'a refused read is tried again for ever',
-    file: _program,
-    from: 'ReadRefused() || SenderTableRefusesAnswers() => 78,',
-    to: 'SenderTableRefusesAnswers() => 78,',
-  ),
-  (
-    name: 'a relative socket path is taken',
-    file: _program,
-    from: ".startsWith('/')",
-    to: '.isNotEmpty',
   ),
   (
     name: 'a layout posts from any number',
@@ -140,6 +73,12 @@ Future<void> main() async {
       '--enforce-lockfile',
     ], workingDirectory: copy.path);
     if (got.exitCode != 0) throw StateError('pub get: ${got.stderr}');
+    final unbroken = await Process.run('dart', [
+      'test',
+    ], workingDirectory: package);
+    if (unbroken.exitCode != 0) {
+      throw StateError('the tests fail unbroken: ${unbroken.stdout}');
+    }
     var held = true;
     for (final mutant in mutants) {
       final verdict = await _try(mutant, package);

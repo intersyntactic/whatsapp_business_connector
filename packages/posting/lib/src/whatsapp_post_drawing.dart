@@ -16,6 +16,8 @@ import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
         UnknownShape,
         WhyNotDrawn,
         withLineFeeds;
+import 'package:is_flight_director_entries/is_flight_director_entries.dart'
+    show DrawingRequest;
 import 'package:is_node_vocabulary/is_node_vocabulary.dart'
     show EntryId, TrajectoryId;
 
@@ -24,6 +26,15 @@ import 'whatsapp_layouts.dart';
 /// What joins a post's text and its footer: a blank line, so a short footed
 /// post is one message.
 const whatsAppFooterJoin = '\n\n';
+
+/// The answer to [request], the logbook's entry [id].
+AnswerToDrawingRequest answerTo(DrawingRequest request, EntryId id) =>
+    drawWhatsAppPost(
+      shape: request.shape,
+      trajectory: request.trajectory,
+      drawingRequest: id,
+      content: request.content,
+    );
 
 /// The answer to the logbook entry [drawingRequest] in [trajectory]: what
 /// goes in each message's [whatsAppTextPlace] to say [content], or a refusal.

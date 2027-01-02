@@ -22,11 +22,11 @@ dependency_overrides:
   is_action_vocabulary:
     git:
       url: https://github.com/intersyntactic/action_vocabulary
-      ref: a5dd90c3b990c562e63b7bc71624b6e564e90cdc
+      ref: 8727090b5f6e987dbdbdaba5a5a6021f7da9f41d
   is_agent_loop_entries:
     git:
       url: https://github.com/intersyntactic/agent_loop
-      ref: 16b1b7c2b9ef3ef0e197fb3b31efc6918db52566
+      ref: bd8e311b0a9acdb7e1999608179901cc45f78033
       path: packages/entries
   is_append_only_record:
     git:
@@ -36,7 +36,7 @@ dependency_overrides:
   is_conversation_vocabulary:
     git:
       url: https://github.com/intersyntactic/conversation_vocabulary
-      ref: 20fb67d80870a253871c5ced6c1b6963dbac8149
+      ref: a75aad9ada92d1fca97a204243fbebd409263aaf
   is_driver_unit_take_loop:
     git:
       url: https://github.com/intersyntactic/driver_unit_take_loop
@@ -56,12 +56,12 @@ dependency_overrides:
   is_flight_director_entries:
     git:
       url: https://github.com/intersyntactic/flight_director
-      ref: c7b1a8c3538b932a42d1a2d01bdfdc1540d15768
+      ref: e175d2cebdef206c1f14802a447ae7043a66274e
       path: packages/entries
   is_flight_rules:
     git:
       url: https://github.com/intersyntactic/flight_rules
-      ref: b87ace5fb7c109270588036862f6b982c9c67b04
+      ref: 1c3453eef01d7698f0685846b8447ca32774a280
   is_logbook_client:
     git:
       url: https://github.com/intersyntactic/logbook
@@ -84,7 +84,7 @@ dependency_overrides:
   is_model_vocabulary:
     git:
       url: https://github.com/intersyntactic/model_vocabulary
-      ref: 78e12dfc34639cfe21451763da221cf546166a31
+      ref: 2dd091dcd6e846249e3a86c23f5f2012150ca6e0
   is_node_vocabulary:
     git:
       url: https://github.com/intersyntactic/node_vocabulary
@@ -93,6 +93,10 @@ dependency_overrides:
     git:
       url: https://github.com/intersyntactic/outcome_vocabulary
       ref: a82e572bfc2dc8f35704537974bb84537f9860c7
+  is_post_drawing_loop:
+    git:
+      url: https://github.com/intersyntactic/post_drawing_loop
+      ref: 65f6035e0a80376bc73e9b73e2afe6da7ef80767
   is_program_request_vocabulary:
     git:
       url: https://github.com/intersyntactic/program_request_vocabulary

@@ -21,18 +21,18 @@
 ///
 /// Exit: 0 printed; 64 usage. `answer-requests` exits 78 when starting it
 /// again would stop it the same way (a setting missing, or the sender table
-/// refusing it), and 1 when the logbook went away, to be started again. On a
-/// nonzero exit nothing is printed on stdout.
+/// refusing it), and 1 when it should be started again. On a nonzero exit
+/// nothing is printed on stdout.
 library;
 
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:is_logbook_client/is_logbook_client.dart'
-    show LogbookReader, LogbookWriter, ReadRefused;
+import 'package:is_post_drawing_loop/is_post_drawing_loop.dart'
+    show runPostDrawingLoop;
 import 'package:is_whatsapp_business_posting/is_whatsapp_business_posting.dart';
 import 'package:is_whatsapp_business_vocabulary/is_whatsapp_business_vocabulary.dart'
-    show PhoneNumberId;
+    show PhoneNumberId, whatsAppPlatform;
 
 final usage =
     'usage: whatsapp-business-post-drawing answer-requests\n'
@@ -57,7 +57,13 @@ Future<int> run(
 }) async {
   switch (args) {
     case ['answer-requests']:
-      return _answerRequests(environment, err);
+      return runPostDrawingLoop(
+        program: 'whatsapp-business-post-drawing',
+        platform: whatsAppPlatform,
+        draw: answerTo,
+        environment: environment,
+        log: err.writeln,
+      );
     case ['shape', final name, ...final ids]:
       final layout = WhatsAppLayout.named(name);
       final numbers = _numbers(ids);
@@ -70,38 +76,6 @@ Future<int> run(
     default:
       err.writeln(usage);
       return 64;
-  }
-}
-
-Future<int> _answerRequests(
-  Map<String, String> environment,
-  StringSink err,
-) async {
-  const reads = 'LOGBOOK_READ_SOCKET';
-  const writes = 'LOGBOOK_WRITE_SOCKET';
-  for (final name in const [reads, writes]) {
-    if (!(environment[name] ?? '').startsWith('/')) {
-      err.writeln(
-        'whatsapp-business-post-drawing: $name is not an absolute path',
-      );
-      return 78;
-    }
-  }
-  try {
-    await answerDrawingRequests(
-      subscribe: (kinds) =>
-          LogbookReader(environment[reads]!).subscribe(kinds: kinds),
-      write: LogbookWriter(environment[writes]!).write,
-      log: err.writeln,
-    );
-    err.writeln('whatsapp-business-post-drawing: the logbook closed');
-    return 1;
-  } on Exception catch (e) {
-    err.writeln('whatsapp-business-post-drawing: $e');
-    return switch (e) {
-      ReadRefused() || SenderTableRefusesAnswers() => 78,
-      _ => 1,
-    };
   }
 }
 
